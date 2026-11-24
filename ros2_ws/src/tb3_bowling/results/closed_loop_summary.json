@@ -1,0 +1,822 @@
+[
+ {
+  "mode": "bat",
+  "seed": 0,
+  "state": "DONE",
+  "t_strike": 28.749999999978346,
+  "v_ball_max": 0.459,
+  "ball_end": [
+   1.297,
+   0.239
+  ],
+  "pins_down": 3,
+  "log": [
+   [
+    10.35,
+    "GOTO_OBS"
+   ],
+   [
+    17.2,
+    "OBSERVE"
+   ],
+   [
+    18.45,
+    "GOTO_APPROACH"
+   ],
+   [
+    23.25,
+    "REVERSE_IN"
+   ],
+   [
+    27.2,
+    "SPIN"
+   ],
+   [
+    28.75,
+    "DONE"
+   ]
+  ],
+  "plan_err_ball_cm": null,
+  "ball_est_err_cm": 2.8,
+  "head_est_err_cm": 11.7,
+  "aim_yaw_err_deg": 6.11,
+  "odom_drift_cm": 6.0
+ },
+ {
+  "mode": "bat",
+  "seed": 1,
+  "state": "DONE",
+  "t_strike": 31.349999999972287,
+  "v_ball_max": 0.456,
+  "ball_end": [
+   1.35,
+   0.261
+  ],
+  "pins_down": 5,
+  "log": [
+   [
+    12.55,
+    "GOTO_OBS"
+   ],
+   [
+    19.7,
+    "OBSERVE"
+   ],
+   [
+    20.95,
+    "GOTO_APPROACH"
+   ],
+   [
+    25.95,
+    "REVERSE_IN"
+   ],
+   [
+    29.8,
+    "SPIN"
+   ],
+   [
+    31.35,
+    "DONE"
+   ]
+  ],
+  "plan_err_ball_cm": null,
+  "ball_est_err_cm": 8.3,
+  "head_est_err_cm": 18.6,
+  "aim_yaw_err_deg": 7.9,
+  "odom_drift_cm": 10.1
+ },
+ {
+  "mode": "bat",
+  "seed": 2,
+  "state": "DONE",
+  "t_strike": 35.399999999987,
+  "v_ball_max": 0.472,
+  "ball_end": [
+   1.2,
+   0.112
+  ],
+  "pins_down": 3,
+  "log": [
+   [
+    14.8,
+    "GOTO_OBS"
+   ],
+   [
+    23.3,
+    "OBSERVE"
+   ],
+   [
+    24.55,
+    "GOTO_APPROACH"
+   ],
+   [
+    30.05,
+    "REVERSE_IN"
+   ],
+   [
+    33.85,
+    "SPIN"
+   ],
+   [
+    35.4,
+    "DONE"
+   ]
+  ],
+  "plan_err_ball_cm": null,
+  "ball_est_err_cm": 8.5,
+  "head_est_err_cm": 12.4,
+  "aim_yaw_err_deg": 0.72,
+  "odom_drift_cm": 12.1
+ },
+ {
+  "mode": "bat",
+  "seed": 3,
+  "state": "DONE",
+  "t_strike": 21.549999999995126,
+  "v_ball_max": 0.466,
+  "ball_end": [
+   1.145,
+   0.093
+  ],
+  "pins_down": 2,
+  "log": [
+   [
+    1.25,
+    "GOTO_OBS"
+   ],
+   [
+    9.55,
+    "OBSERVE"
+   ],
+   [
+    10.75,
+    "GOTO_APPROACH"
+   ],
+   [
+    16.15,
+    "REVERSE_IN"
+   ],
+   [
+    20.0,
+    "SPIN"
+   ],
+   [
+    21.55,
+    "DONE"
+   ]
+  ],
+  "plan_err_ball_cm": null,
+  "ball_est_err_cm": 3.4,
+  "head_est_err_cm": 18.8,
+  "aim_yaw_err_deg": -8.73,
+  "odom_drift_cm": 2.7
+ },
+ {
+  "mode": "bat",
+  "seed": 4,
+  "state": "DONE",
+  "t_strike": 37.79999999999846,
+  "v_ball_max": 0.462,
+  "ball_end": [
+   1.331,
+   0.127
+  ],
+  "pins_down": 3,
+  "log": [
+   [
+    14.8,
+    "GOTO_OBS"
+   ],
+   [
+    26.0,
+    "OBSERVE"
+   ],
+   [
+    27.25,
+    "GOTO_APPROACH"
+   ],
+   [
+    32.45,
+    "REVERSE_IN"
+   ],
+   [
+    36.25,
+    "SPIN"
+   ],
+   [
+    37.8,
+    "DONE"
+   ]
+  ],
+  "plan_err_ball_cm": null,
+  "ball_est_err_cm": 12.8,
+  "head_est_err_cm": 18.3,
+  "aim_yaw_err_deg": 2.74,
+  "odom_drift_cm": 15.0
+ },
+ {
+  "mode": "bat",
+  "seed": 5,
+  "state": "DONE",
+  "t_strike": 24.699999999987785,
+  "v_ball_max": 0.459,
+  "ball_end": [
+   1.287,
+   0.149
+  ],
+  "pins_down": 3,
+  "log": [
+   [
+    5.8,
+    "GOTO_OBS"
+   ],
+   [
+    13.05,
+    "OBSERVE"
+   ],
+   [
+    14.25,
+    "GOTO_APPROACH"
+   ],
+   [
+    19.35,
+    "REVERSE_IN"
+   ],
+   [
+    23.15,
+    "SPIN"
+   ],
+   [
+    24.7,
+    "DONE"
+   ]
+  ],
+  "plan_err_ball_cm": null,
+  "ball_est_err_cm": 1.9,
+  "head_est_err_cm": 5.6,
+  "aim_yaw_err_deg": 0.1,
+  "odom_drift_cm": 7.0
+ },
+ {
+  "mode": "bat",
+  "seed": 6,
+  "state": "DONE",
+  "t_strike": 18.800000000001535,
+  "v_ball_max": 0.458,
+  "ball_end": [
+   1.355,
+   0.255
+  ],
+  "pins_down": 5,
+  "log": [
+   [
+    3.5,
+    "GOTO_OBS"
+   ],
+   [
+    6.55,
+    "OBSERVE"
+   ],
+   [
+    7.8,
+    "GOTO_APPROACH"
+   ],
+   [
+    13.45,
+    "REVERSE_IN"
+   ],
+   [
+    17.25,
+    "SPIN"
+   ],
+   [
+    18.8,
+    "DONE"
+   ]
+  ],
+  "plan_err_ball_cm": null,
+  "ball_est_err_cm": 1.8,
+  "head_est_err_cm": 3.9,
+  "aim_yaw_err_deg": 1.89,
+  "odom_drift_cm": 4.3
+ },
+ {
+  "mode": "bat",
+  "seed": 7,
+  "state": "DONE",
+  "t_strike": 32.04999999997101,
+  "v_ball_max": 0.478,
+  "ball_end": [
+   1.537,
+   0.485
+  ],
+  "pins_down": 3,
+  "log": [
+   [
+    10.35,
+    "GOTO_OBS"
+   ],
+   [
+    20.7,
+    "OBSERVE"
+   ],
+   [
+    21.95,
+    "GOTO_APPROACH"
+   ],
+   [
+    26.8,
+    "REVERSE_IN"
+   ],
+   [
+    30.5,
+    "SPIN"
+   ],
+   [
+    32.05,
+    "DONE"
+   ]
+  ],
+  "plan_err_ball_cm": null,
+  "ball_est_err_cm": 5.8,
+  "head_est_err_cm": 10.8,
+  "aim_yaw_err_deg": -0.81,
+  "odom_drift_cm": 9.1
+ },
+ {
+  "mode": "bat",
+  "seed": 8,
+  "state": "DONE",
+  "t_strike": 33.59999999997841,
+  "v_ball_max": 0.453,
+  "ball_end": [
+   1.33,
+   0.204
+  ],
+  "pins_down": 3,
+  "log": [
+   [
+    17.0,
+    "GOTO_OBS"
+   ],
+   [
+    22.4,
+    "OBSERVE"
+   ],
+   [
+    23.65,
+    "GOTO_APPROACH"
+   ],
+   [
+    28.35,
+    "REVERSE_IN"
+   ],
+   [
+    32.05,
+    "SPIN"
+   ],
+   [
+    33.6,
+    "DONE"
+   ]
+  ],
+  "plan_err_ball_cm": null,
+  "ball_est_err_cm": 17.0,
+  "head_est_err_cm": 32.4,
+  "aim_yaw_err_deg": 10.18,
+  "odom_drift_cm": 19.3
+ },
+ {
+  "mode": "bat",
+  "seed": 9,
+  "state": "DONE",
+  "t_strike": 38.40000000000133,
+  "v_ball_max": 0.465,
+  "ball_end": [
+   1.276,
+   0.236
+  ],
+  "pins_down": 3,
+  "log": [
+   [
+    19.3,
+    "GOTO_OBS"
+   ],
+   [
+    25.85,
+    "OBSERVE"
+   ],
+   [
+    27.1,
+    "GOTO_APPROACH"
+   ],
+   [
+    33.0,
+    "REVERSE_IN"
+   ],
+   [
+    36.85,
+    "SPIN"
+   ],
+   [
+    38.4,
+    "DONE"
+   ]
+  ],
+  "plan_err_ball_cm": null,
+  "ball_est_err_cm": 13.5,
+  "head_est_err_cm": 36.4,
+  "aim_yaw_err_deg": 13.22,
+  "odom_drift_cm": 18.5
+ },
+ {
+  "mode": "ram",
+  "seed": 0,
+  "state": "DONE",
+  "t_strike": 26.19999999998429,
+  "v_ball_max": 0.216,
+  "ball_end": [
+   1.011,
+   -0.05
+  ],
+  "pins_down": 1,
+  "log": [
+   [
+    10.3,
+    "GOTO_OBS"
+   ],
+   [
+    17.35,
+    "OBSERVE"
+   ],
+   [
+    18.6,
+    "GOTO_STRIKE"
+   ],
+   [
+    24.25,
+    "STRIKE"
+   ],
+   [
+    26.2,
+    "DONE"
+   ]
+  ],
+  "plan_err_ball_cm": null,
+  "ball_est_err_cm": 3.5,
+  "head_est_err_cm": 13.6,
+  "aim_yaw_err_deg": 7.08,
+  "odom_drift_cm": 3.7
+ },
+ {
+  "mode": "ram",
+  "seed": 1,
+  "state": "DONE",
+  "t_strike": 28.549999999978812,
+  "v_ball_max": 0.216,
+  "ball_end": [
+   1.004,
+   0.004
+  ],
+  "pins_down": 1,
+  "log": [
+   [
+    12.55,
+    "GOTO_OBS"
+   ],
+   [
+    19.9,
+    "OBSERVE"
+   ],
+   [
+    21.15,
+    "GOTO_STRIKE"
+   ],
+   [
+    26.6,
+    "STRIKE"
+   ],
+   [
+    28.55,
+    "DONE"
+   ]
+  ],
+  "plan_err_ball_cm": null,
+  "ball_est_err_cm": 8.8,
+  "head_est_err_cm": 20.8,
+  "aim_yaw_err_deg": 9.31,
+  "odom_drift_cm": 8.7
+ },
+ {
+  "mode": "ram",
+  "seed": 2,
+  "state": "DONE",
+  "t_strike": 28.749999999978346,
+  "v_ball_max": 0.215,
+  "ball_end": [
+   1.009,
+   -0.045
+  ],
+  "pins_down": 1,
+  "log": [
+   [
+    12.55,
+    "GOTO_OBS"
+   ],
+   [
+    21.0,
+    "OBSERVE"
+   ],
+   [
+    22.25,
+    "GOTO_STRIKE"
+   ],
+   [
+    26.8,
+    "STRIKE"
+   ],
+   [
+    28.75,
+    "DONE"
+   ]
+  ],
+  "plan_err_ball_cm": null,
+  "ball_est_err_cm": 8.0,
+  "head_est_err_cm": 18.8,
+  "aim_yaw_err_deg": 6.22,
+  "odom_drift_cm": 7.1
+ },
+ {
+  "mode": "ram",
+  "seed": 3,
+  "state": "DONE",
+  "t_strike": 17.750000000003983,
+  "v_ball_max": 0.214,
+  "ball_end": [
+   1.002,
+   -0.154
+  ],
+  "pins_down": 0,
+  "log": [
+   [
+    1.25,
+    "GOTO_OBS"
+   ],
+   [
+    9.55,
+    "OBSERVE"
+   ],
+   [
+    10.75,
+    "GOTO_STRIKE"
+   ],
+   [
+    15.8,
+    "STRIKE"
+   ],
+   [
+    17.75,
+    "DONE"
+   ]
+  ],
+  "plan_err_ball_cm": null,
+  "ball_est_err_cm": 1.4,
+  "head_est_err_cm": 6.0,
+  "aim_yaw_err_deg": -3.96,
+  "odom_drift_cm": 1.0
+ },
+ {
+  "mode": "ram",
+  "seed": 4,
+  "state": "DONE",
+  "t_strike": 34.549999999982944,
+  "v_ball_max": 0.216,
+  "ball_end": [
+   0.997,
+   -0.013
+  ],
+  "pins_down": 1,
+  "log": [
+   [
+    14.65,
+    "GOTO_OBS"
+   ],
+   [
+    25.7,
+    "OBSERVE"
+   ],
+   [
+    26.95,
+    "GOTO_STRIKE"
+   ],
+   [
+    32.6,
+    "STRIKE"
+   ],
+   [
+    34.55,
+    "DONE"
+   ]
+  ],
+  "plan_err_ball_cm": null,
+  "ball_est_err_cm": 12.7,
+  "head_est_err_cm": 24.6,
+  "aim_yaw_err_deg": 7.75,
+  "odom_drift_cm": 12.2
+ },
+ {
+  "mode": "ram",
+  "seed": 5,
+  "state": "DONE",
+  "t_strike": 21.649999999994893,
+  "v_ball_max": 0.217,
+  "ball_end": [
+   1.031,
+   -0.079
+  ],
+  "pins_down": 1,
+  "log": [
+   [
+    5.8,
+    "GOTO_OBS"
+   ],
+   [
+    13.05,
+    "OBSERVE"
+   ],
+   [
+    14.25,
+    "GOTO_STRIKE"
+   ],
+   [
+    19.7,
+    "STRIKE"
+   ],
+   [
+    21.65,
+    "DONE"
+   ]
+  ],
+  "plan_err_ball_cm": null,
+  "ball_est_err_cm": 5.7,
+  "head_est_err_cm": 12.4,
+  "aim_yaw_err_deg": 3.99,
+  "odom_drift_cm": 5.6
+ },
+ {
+  "mode": "ram",
+  "seed": 6,
+  "state": "DONE",
+  "t_strike": 14.50000000000623,
+  "v_ball_max": 0.227,
+  "ball_end": [
+   0.992,
+   -0.036
+  ],
+  "pins_down": 1,
+  "log": [
+   [
+    3.5,
+    "GOTO_OBS"
+   ],
+   [
+    6.5,
+    "OBSERVE"
+   ],
+   [
+    7.75,
+    "GOTO_STRIKE"
+   ],
+   [
+    12.55,
+    "STRIKE"
+   ],
+   [
+    14.5,
+    "DONE"
+   ]
+  ],
+  "plan_err_ball_cm": null,
+  "ball_est_err_cm": 2.2,
+  "head_est_err_cm": 5.5,
+  "aim_yaw_err_deg": 2.61,
+  "odom_drift_cm": 3.2
+ },
+ {
+  "mode": "ram",
+  "seed": 7,
+  "state": "DONE",
+  "t_strike": 28.199999999979628,
+  "v_ball_max": 0.215,
+  "ball_end": [
+   1.005,
+   -0.005
+  ],
+  "pins_down": 1,
+  "log": [
+   [
+    10.35,
+    "GOTO_OBS"
+   ],
+   [
+    19.85,
+    "OBSERVE"
+   ],
+   [
+    21.1,
+    "GOTO_STRIKE"
+   ],
+   [
+    26.25,
+    "STRIKE"
+   ],
+   [
+    28.2,
+    "DONE"
+   ]
+  ],
+  "plan_err_ball_cm": null,
+  "ball_est_err_cm": 7.8,
+  "head_est_err_cm": 16.1,
+  "aim_yaw_err_deg": 4.49,
+  "odom_drift_cm": 6.6
+ },
+ {
+  "mode": "ram",
+  "seed": 8,
+  "state": "DONE",
+  "t_strike": 31.349999999972287,
+  "v_ball_max": 0.216,
+  "ball_end": [
+   1.053,
+   -0.098
+  ],
+  "pins_down": 2,
+  "log": [
+   [
+    16.95,
+    "GOTO_OBS"
+   ],
+   [
+    22.5,
+    "OBSERVE"
+   ],
+   [
+    23.75,
+    "GOTO_STRIKE"
+   ],
+   [
+    29.4,
+    "STRIKE"
+   ],
+   [
+    31.35,
+    "DONE"
+   ]
+  ],
+  "plan_err_ball_cm": null,
+  "ball_est_err_cm": 15.0,
+  "head_est_err_cm": 30.4,
+  "aim_yaw_err_deg": 9.98,
+  "odom_drift_cm": 15.0
+ },
+ {
+  "mode": "ram",
+  "seed": 9,
+  "state": "DONE",
+  "t_strike": 34.29999999998175,
+  "v_ball_max": 0.215,
+  "ball_end": [
+   0.992,
+   -0.015
+  ],
+  "pins_down": 1,
+  "log": [
+   [
+    19.3,
+    "GOTO_OBS"
+   ],
+   [
+    26.2,
+    "OBSERVE"
+   ],
+   [
+    27.45,
+    "GOTO_STRIKE"
+   ],
+   [
+    32.35,
+    "STRIKE"
+   ],
+   [
+    34.3,
+    "DONE"
+   ]
+  ],
+  "plan_err_ball_cm": null,
+  "ball_est_err_cm": 12.0,
+  "head_est_err_cm": 31.2,
+  "aim_yaw_err_deg": 11.01,
+  "odom_drift_cm": 11.2
+ }
+]

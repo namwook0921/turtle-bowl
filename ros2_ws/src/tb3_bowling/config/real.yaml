@@ -1,0 +1,32 @@
+# Perception + bowler settings for the real TurtleBot3. Every RETUNE line needs
+# a measurement on your robot; tools/ has helpers (see README).
+bowling_perception:
+  ros__parameters:
+    compressed: false      # true if your camera node only publishes image_raw/compressed
+    use_camera_info: true  # needs a calibrated camera (ros2 run camera_calibration cameracalibrator)
+    # RETUNE: measure where the lens is relative to the floor point under the wheel axle
+    cam_x: 0.06
+    cam_y: 0.0
+    cam_z: 0.095
+    # RETUNE: run tools/calibrate_pitch.py with the ball at a measured spot
+    cam_pitch_deg: 15.0
+    # RETUNE: your ball's diameter / 2
+    ball_radius: 0.05
+    # RETUNE: run tools/tune_hsv.py on a saved camera frame of your ball, under lab lights.
+    # (These defaults are for a saturated blue ball.)
+    ball_hsv_lo: [100, 120, 40]
+    ball_hsv_hi: [130, 255, 255]
+    ball_min_area: 60
+    # RETUNE: white pins vs your floor. If the floor is white/grey, use coloured pins
+    # or tape a coloured band on each pin and switch to a hue threshold.
+    pin_s_max: 50
+    pin_v_min: 110
+bowler:
+  ros__parameters:
+    cmd_vel_stamped: false # RETUNE: true if `ros2 topic info /cmd_vel` on the robot shows TwistStamped
+    ball_radius: 0.05
+    front_x: 0.065         # RETUNE: front of the camera cover, measured from the axle (m)
+    # bat geometry: RETUNE to the bat you build
+    bat_length: 0.25
+    bat_hit_r: 0.21
+    bat_bias_deg: 4.7      # RETUNE: launch angle bias, measure with a few practice shots

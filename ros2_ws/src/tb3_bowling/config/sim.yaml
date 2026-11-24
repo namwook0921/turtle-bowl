@@ -1,0 +1,16 @@
+# Perception + bowler settings for the MuJoCo sim. Intrinsics come from camera_info.
+bowling_perception:
+  ros__parameters:
+    cam_x: 0.0515          # camera optical centre in base_footprint (m)
+    cam_y: 0.0
+    cam_z: 0.095
+    cam_pitch_deg: 15.0
+    ball_radius: 0.05
+    ball_hsv_lo: [100, 120, 40]     # sim ball is blue
+    ball_hsv_hi: [130, 255, 255]
+    pin_s_max: 50
+    pin_v_min: 110
+bowler:
+  ros__parameters:
+    ball_radius: 0.05
+    bat_bias_deg: 4.7

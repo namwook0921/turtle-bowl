@@ -1,0 +1,6 @@
+config,v_nominal,v_mean,v_std,v_p5,v_p95,heading_mean_deg,heading_std_deg,y_deck_std_cm,reached_pins_pct,pins_mean,pins_std,strike_pct,cam_hit_pct,cam_force_max_N,robot_tilt_max_deg
+ram_drive_exposed_cam,0.208,0.207,0.008,0.193,0.218,-0.11,0.81,0.9,100.0,1.0,0.24,0.0,100.0,75.3,1.2
+ram_drive_clear_cover,0.226,0.227,0.011,0.211,0.244,-0.05,0.75,0.8,100.0,0.98,0.14,0.0,0.0,0.0,1.3
+bat_spin_L25cm_150g,0.475,0.472,0.027,0.428,0.512,4.73,1.02,1.2,100.0,2.43,1.12,0.0,0.0,0.0,0.5
+bat_spin_L35cm_150g,0.498,0.478,0.031,0.427,0.531,2.75,0.74,0.9,100.0,2.71,1.13,0.0,0.0,0.0,0.6
+bat_spin_L25cm_150g_clear_cover,0.479,0.481,0.024,0.44,0.519,4.99,0.97,1.1,100.0,2.54,1.17,0.0,0.0,0.0,0.3
