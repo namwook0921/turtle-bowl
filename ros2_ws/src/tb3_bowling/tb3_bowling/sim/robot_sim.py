@@ -32,7 +32,8 @@ class Motor:
 class SimRobot:
     def __init__(self, robot: RobotParams | None = None, scene: SceneParams | None = None,
                  robot_xy=(-0.6, 0.0), robot_yaw=0.0, ball_xy=(0.0, 0.0),
-                 img_w=640, img_h=480, render=True, odom_noise=0.0, rng=None):
+                 img_w=640, img_h=480, render=True, odom_noise=0.0, rng=None,
+                 sensor_noise=False, depth_w=424, depth_h=240):
         self.rp = robot or RobotParams()
         self.sp = scene or SceneParams(lane_distance=1.0)
         xml = build_xml(self.rp, self.sp, ball_xy=ball_xy, robot_yaw=robot_yaw, robot_xy=robot_xy)
@@ -50,6 +51,18 @@ class SimRobot:
         self.img_w, self.img_h = img_w, img_h
         self.renderer = mujoco.Renderer(self.m, img_h, img_w) if render else None
         self.cam_id = self.m.camera("robot_cam").id
+        self.depth_id = self.m.camera("depth_cam").id
+        self.depth_w, self.depth_h = depth_w, depth_h
+        self.depth_renderer = None
+        self.sensor_noise = sensor_noise
+        # per-episode camera character (exposure, white balance, noise level)
+        r_ = np.random.default_rng(None if rng is None else int(rng.integers(1 << 31)))
+        self.cam_gain = r_.uniform(0.8, 1.2)
+        self.cam_gamma = r_.uniform(0.85, 1.15)
+        self.cam_wb = r_.uniform(0.92, 1.08, 3)
+        self.cam_sigma = r_.uniform(2.0, 6.0)
+        self.cam_jpeg = int(r_.integers(55, 90))
+        self._nrng = r_
         # wheel-encoder odometry, starts at (0,0,0) like the real TB3
         self.odom = np.zeros(3)
         self.odom_v = (0.0, 0.0)
@@ -95,7 +108,50 @@ class SimRobot:
     # ------------------------------------------------------------------ sensors
     def camera_rgb(self) -> np.ndarray:
         self.renderer.update_scene(self.d, camera=self.cam_id)
-        return self.renderer.render()
+        img = self.renderer.render()
+        return self._rgb_noise(img) if self.sensor_noise else img
+
+    def _rgb_noise(self, img):
+        """Pi-camera-like artefacts: exposure/white balance, motion blur while
+        turning (10 ms exposure), sensor noise, JPEG compression."""
+        import cv2
+        x = img.astype(np.float32) / 255.0
+        x = np.clip(x * self.cam_gain * self.cam_wb[None, None, :], 0, 1) ** self.cam_gamma
+        w = abs(self.odom_v[1])
+        fx = self.camera_info()["fx"]
+        blur = int(round(w * 0.010 * fx))
+        if blur >= 2:
+            k = np.zeros((1, blur), np.float32); k[:] = 1.0 / blur
+            x = cv2.filter2D(x, -1, k)
+        x = x * 255 + self._nrng.normal(0, self.cam_sigma, x.shape)
+        x = np.clip(x, 0, 255).astype(np.uint8)
+        ok, buf = cv2.imencode(".jpg", x[..., ::-1], [cv2.IMWRITE_JPEG_QUALITY, self.cam_jpeg])
+        return cv2.imdecode(buf, cv2.IMREAD_COLOR)[..., ::-1].copy()
+
+    def depth_image(self) -> np.ndarray:
+        """Depth (m) along the optical axis, 0 = no return. D435-like noise:
+        sigma ~ 1.5 mm + 0.3% z^2, min range 0.2 m, max 4 m, edge dropouts and
+        random holes."""
+        if self.depth_renderer is None:
+            self.depth_renderer = mujoco.Renderer(self.m, self.depth_h, self.depth_w)
+            self.depth_renderer.enable_depth_rendering()
+        self.depth_renderer.update_scene(self.d, camera=self.depth_id)
+        z = self.depth_renderer.render().astype(np.float32)
+        if self.sensor_noise:
+            import cv2
+            z = z + self._nrng.normal(0, 1, z.shape).astype(np.float32) * (0.0015 + 0.003 * z * z)
+            # depth discontinuities lose returns (flying pixels removed by the driver)
+            med = cv2.medianBlur(z, 5)
+            z[np.abs(z - med) > 0.04 * np.maximum(med, 0.2)] = 0
+            z[self._nrng.random(z.shape) < 0.02] = 0
+        z[(z < 0.2) | (z > 4.0)] = 0
+        return z
+
+    def depth_info(self):
+        fovy = math.radians(self.m.cam_fovy[self.depth_id])
+        fy = self.depth_h / 2 / math.tan(fovy / 2)
+        return dict(width=self.depth_w, height=self.depth_h, fx=fy, fy=fy,
+                    cx=(self.depth_w - 1) / 2, cy=(self.depth_h - 1) / 2)
 
     def camera_info(self):
         """Pinhole intrinsics for the MuJoCo camera (no distortion)."""
@@ -133,3 +189,6 @@ class SimRobot:
         if self.renderer is not None:
             self.renderer.close()
             self.renderer = None
+        if self.depth_renderer is not None:
+            self.depth_renderer.close()
+            self.depth_renderer = None

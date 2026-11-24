@@ -6,6 +6,9 @@ don't know whether they're talking to the sim or the robot:
   /tf                    odom -> base_footprint
   /camera/image_raw      sensor_msgs/Image   rgb8 640x480
   /camera/camera_info    sensor_msgs/CameraInfo
+  /camera/depth/image_rect_raw  sensor_msgs/Image 32FC1 metres, 424x240 (publish_depth:=true;
+                         a RealSense publishes 16UC1 mm on the same topic, perception reads both)
+  /camera/depth/camera_info     sensor_msgs/CameraInfo
   /clock                 sim time (launch other nodes with use_sim_time:=true)
 Subscribes:
   /cmd_vel               geometry_msgs/Twist (or TwistStamped with cmd_vel_stamped:=true)
@@ -55,10 +58,15 @@ class MujocoBridge(Node):
         self.cmd_timeout = P("cmd_vel_timeout", 0.5).value
         rp = RobotParams(attachment=mode, bat_length=P("bat_length", 0.25).value,
                          bat_mass=P("bat_mass", 0.15).value, camera_mode=cam)
-        self.sim = SimRobot(rp, SceneParams(lane_distance=lane), robot_xy=tuple(start[:2]),
-                            robot_yaw=start[2], ball_xy=tuple(ball),
+        visual = P("visual", "basic").value             # basic | realistic (wood floor, room, lights)
+        self.publish_rgb = P("publish_rgb", True).value
+        self.publish_depth = P("publish_depth", False).value
+        self.sim = SimRobot(rp, SceneParams(lane_distance=lane, visual=visual, visual_seed=seed),
+                            robot_xy=tuple(start[:2]), robot_yaw=start[2], ball_xy=tuple(ball),
                             odom_noise=P("odom_noise", 0.01).value,
-                            rng=np.random.default_rng(seed))
+                            rng=np.random.default_rng(seed),
+                            sensor_noise=P("sensor_noise", False).value,
+                            render=self.publish_rgb)
 
         qos = QoSProfile(depth=10)
         self.pub_clock = self.create_publisher(Clock, "/clock", 10)
@@ -68,6 +76,10 @@ class MujocoBridge(Node):
             Image, "camera/image_raw",
             QoSProfile(depth=2, reliability=ReliabilityPolicy.BEST_EFFORT))
         self.pub_info = self.create_publisher(CameraInfo, "camera/camera_info", qos)
+        self.pub_depth = self.create_publisher(
+            Image, "camera/depth/image_rect_raw",
+            QoSProfile(depth=2, reliability=ReliabilityPolicy.BEST_EFFORT))
+        self.pub_depth_info = self.create_publisher(CameraInfo, "camera/depth/camera_info", qos)
         self.pub_ball = self.create_publisher(PointStamped, "sim/ball_pose", qos)
         self.pub_pins = self.create_publisher(Int32, "sim/pins_down", qos)
         if self.stamped:
@@ -81,7 +93,8 @@ class MujocoBridge(Node):
         self.create_timer(self.dt if self.rt_factor > 0 else 0.0005, self._tick,
                           clock=rclpy.clock.Clock(clock_type=rclpy.clock.ClockType.STEADY_TIME))
         ci = self.sim.camera_info()
-        self.get_logger().info(f"MuJoCo bridge up: attachment={mode} camera={cam} lane={lane} m, "
+        self.get_logger().info(f"MuJoCo bridge up: attachment={mode} camera={cam} lane={lane} m visual={visual}, "
+                               f"rgb={self.publish_rgb} depth={self.publish_depth}, "
                                f"camera fx={ci['fx']:.1f}, extrinsics={self.sim.camera_extrinsics()}")
 
     def _cmd(self, tw: Twist):
@@ -128,19 +141,33 @@ class MujocoBridge(Node):
         self.pub_ball.publish(b)
         self.pub_pins.publish(Int32(data=self.sim.pins_down()))
 
-    def _publish_camera(self, stamp):
-        rgb = self.sim.camera_rgb()
-        self.pub_img.publish(rgb_to_image(rgb, stamp, "camera_optical_frame"))
-        ci = self.sim.camera_info()
+    @staticmethod
+    def _info_msg(ci, stamp, frame):
         info = CameraInfo()
-        info.header.stamp, info.header.frame_id = stamp, "camera_optical_frame"
+        info.header.stamp, info.header.frame_id = stamp, frame
         info.width, info.height = ci["width"], ci["height"]
         info.distortion_model = "plumb_bob"
         info.d = [0.0] * 5
         info.k = [ci["fx"], 0.0, ci["cx"], 0.0, ci["fy"], ci["cy"], 0.0, 0.0, 1.0]
         info.r = [1.0, 0, 0, 0, 1.0, 0, 0, 0, 1.0]
         info.p = [ci["fx"], 0.0, ci["cx"], 0.0, 0.0, ci["fy"], ci["cy"], 0.0, 0.0, 0.0, 1.0, 0.0]
-        self.pub_info.publish(info)
+        return info
+
+    def _publish_camera(self, stamp):
+        if self.publish_depth:
+            z = np.ascontiguousarray(self.sim.depth_image(), dtype=np.float32)
+            m = Image()
+            m.header.stamp, m.header.frame_id = stamp, "camera_depth_optical_frame"
+            m.height, m.width = z.shape
+            m.encoding, m.is_bigendian, m.step = "32FC1", 0, z.shape[1] * 4
+            m.data = z.tobytes()
+            self.pub_depth.publish(m)
+            self.pub_depth_info.publish(self._info_msg(self.sim.depth_info(), stamp, "camera_depth_optical_frame"))
+        if not self.publish_rgb:
+            return
+        rgb = self.sim.camera_rgb()
+        self.pub_img.publish(rgb_to_image(rgb, stamp, "camera_optical_frame"))
+        self.pub_info.publish(self._info_msg(self.sim.camera_info(), stamp, "camera_optical_frame"))
 
 
 def main():

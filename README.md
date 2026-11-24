@@ -113,7 +113,10 @@ speed/torque ±10%, ball placement ±5 mm, robot start yaw ±2°, command latenc
 - Spring kicker stiffness 0.3 Nm/rad is a design choice, not a part.
 
 ## ROS 2 stack (sim and real)
-See `ros2_ws/src/tb3_bowling/README.md`: MuJoCo bridge, perception, bowler nodes, plus what to retune on the real robot.
+See `ros2_ws/src/tb3_bowling/README.md`: MuJoCo bridge, perception (depth point cloud with
+RANSAC floor fit, or RGB colour), bowler nodes, the realistic-room sim option, plus what to
+retune on the real robot. `scene.py` here is the same file as the package's `sim/scene.py`
+(`SceneParams(visual="realistic")` gives the wood-floor room).
 
 ## Next step: ROS 2 (original note)
 Recommended build: MG996R pendulum (15 cm arm) or spring kicker on the Pi,

@@ -28,6 +28,20 @@ def image_to_rgb(msg: Image) -> np.ndarray:
     raise ValueError(f"unsupported image encoding {msg.encoding}")
 
 
+def depth_to_metres(msg: Image) -> np.ndarray:
+    """Depth image -> float32 metres, 0 = no return. 32FC1 (m) or 16UC1 (mm, RealSense/OAK default)."""
+    enc = msg.encoding.upper()
+    h, w = msg.height, msg.width
+    if enc == "32FC1":
+        z = np.frombuffer(msg.data, np.float32 if not msg.is_bigendian else ">f4").reshape(h, msg.step // 4)[:, :w]
+        z = np.nan_to_num(z.astype(np.float32), nan=0.0, posinf=0.0, neginf=0.0)
+        return z
+    if enc in ("16UC1", "MONO16"):
+        z = np.frombuffer(msg.data, np.uint16 if not msg.is_bigendian else ">u2").reshape(h, msg.step // 2)[:, :w]
+        return z.astype(np.float32) * 0.001
+    raise ValueError(f"unsupported depth encoding {msg.encoding}")
+
+
 def compressed_to_rgb(msg) -> np.ndarray:
     bgr = cv2.imdecode(np.frombuffer(msg.data, np.uint8), cv2.IMREAD_COLOR)
     return cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)

@@ -1,5 +1,7 @@
 """Closed-loop test without ROS: MuJoCo sim -> camera -> perception -> planner -> cmd_vel.
-Same core code the ROS nodes run.  usage: python tools/closed_loop_test.py ram|bat N [out_dir]
+Same core code the ROS nodes run.  usage: python tools/closed_loop_test.py ram|bat N [out_dir] [seed0]
+env: PERCEPTION=color|cloud (default color), REALISTIC=1 for the wood-floor room,
+     lighting randomisation and camera/depth noise, VIDEO=dir for MP4s.
 """
 import sys, os, math, json, time
 import numpy as np
@@ -7,6 +9,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from tb3_bowling.sim.robot_sim import SimRobot
 from tb3_bowling.sim.scene import RobotParams, SceneParams
 from tb3_bowling.core.perception import Detector, PerceptionParams
+from tb3_bowling.core.pointcloud import CloudDetector, CloudParams
 from tb3_bowling.core.planner import BowlingPlanner, PlannerParams, wrap
 
 CTRL_DT, CAM_DT = 0.05, 0.1
@@ -21,7 +24,7 @@ def make_robot(mode):
 _ov = {}
 
 
-def _compose(sim, cam_rgb, state, t):
+def _compose(sim, cam_rgb, state, t, label="robot camera + detections"):
     """Overview (left) + robot camera with detections (right), 1280x480."""
     import mujoco, cv2
     if "r" not in _ov or _ov.get("m") is not sim.m:
@@ -32,11 +35,11 @@ def _compose(sim, cam_rgb, state, t):
     frame = np.concatenate([ov, cam_rgb], axis=1)
     frame = np.ascontiguousarray(frame)
     cv2.putText(frame, f"t={t:5.1f}s  state: {state}", (10, 25), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 255, 255), 2)
-    cv2.putText(frame, "robot camera + detections", (650, 25), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 255, 0), 2)
+    cv2.putText(frame, label, (650, 25), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 0), 2)
     return frame
 
 
-def run(mode, seed, t_max=90.0, odom_noise=0.01, video=None):
+def run(mode, seed, t_max=90.0, odom_noise=0.01, video=None, method="color", realistic=False):
     rng = np.random.default_rng(seed)
     lane = 1.0
     ball = (0.0, rng.uniform(-0.08, 0.08))
@@ -47,28 +50,59 @@ def run(mode, seed, t_max=90.0, odom_noise=0.01, video=None):
         if abs(start[1]) < 0.6:
             break
     yaw0 = rng.uniform(-math.pi, math.pi)
-    sim = SimRobot(make_robot(mode), SceneParams(lane_distance=lane), robot_xy=start,
-                   robot_yaw=yaw0, ball_xy=ball, odom_noise=odom_noise, rng=rng)
+    sp = SceneParams(lane_distance=lane, visual="realistic" if realistic else "basic", visual_seed=seed)
+    sim = SimRobot(make_robot(mode), sp, robot_xy=start, robot_yaw=yaw0, ball_xy=ball,
+                   odom_noise=odom_noise, rng=rng, sensor_noise=realistic,
+                   render=(method == "color" or video is not None))
     ci, ex = sim.camera_info(), sim.camera_extrinsics()
-    det = Detector(PerceptionParams(fx=ci["fx"], fy=ci["fy"], cx=ci["cx"], cy=ci["cy"],
-                                    cam_x=ex["x"], cam_y=ex["y"], cam_z=ex["z"], cam_pitch_deg=ex["pitch_deg"]))
-    pl = BowlingPlanner(PlannerParams(mode=mode))
+    if method == "cloud":
+        di = sim.depth_info()
+        det = CloudDetector(CloudParams(fx=di["fx"], fy=di["fy"], cx=di["cx"], cy=di["cy"],
+                                        cam_x=ex["x"], cam_y=ex["y"], cam_z=ex["z"], cam_pitch_deg=ex["pitch_deg"]))
+        grab = sim.depth_image
+    else:
+        det = Detector(PerceptionParams(fx=ci["fx"], fy=ci["fy"], cx=ci["cx"], cy=ci["cy"],
+                                        cam_x=ex["x"], cam_y=ex["y"], cam_z=ex["z"], cam_pitch_deg=ex["pitch_deg"]))
+        grab = sim.camera_rgb
+    pl = BowlingPlanner(PlannerParams(mode=mode, head_method="front" if method == "cloud" else "spread"))
     next_cam = 0.0
     frames = []
     t_done = None
     vmax = 0.0
+    last_plan, plan_eval = None, {}
     while sim.time < t_max:
         t = sim.time
         if t >= next_cam:
             next_cam += CAM_DT
-            img = sim.camera_rgb()
+            img = grab()
             d = det.detect(img)
             pl.add_detections(t, tuple(sim.odom), d.ball, d.pins)
             if video is not None:
-                frames.append(_compose(sim, det.debug_image(img, d)[..., ::-1], pl.state, t))
-            if False:
-                frames.append((t, det.debug_image(img, d), pl.state))
+                import cv2
+                if method == "cloud":
+                    # depth view with detections (bottom, aspect kept) + the RGB camera (top right)
+                    dbg = np.zeros((480, 640, 3), np.uint8)
+                    dbg[480 - 362:] = cv2.resize(det.debug_image(img, d), (640, 362))[..., ::-1]
+                    dbg[:480 - 362, 640 - 157:] = cv2.resize(sim.camera_rgb(), (157, 480 - 362))
+                    label = "depth camera + point-cloud detections"
+                else:
+                    dbg = det.debug_image(img, d)[..., ::-1]
+                    label = "robot camera + detections"
+                frames.append(_compose(sim, dbg, pl.state, t, label))
         v, w = pl.update(t, tuple(sim.odom))
+        if pl.plan and "head" in pl.plan and pl.plan is not last_plan:
+            # score the plan with the odom->world map at the moment it was made, so
+            # odometry drift accumulated afterwards doesn't count as perception error
+            last_plan = pl.plan
+            tp, od = sim.true_pose(), sim.odom
+            dth = tp[2] - od[2]
+            cc, ss = math.cos(dth), math.sin(dth)
+            Wn = lambda q: (tp[0] + cc * (q[0] - od[0]) - ss * (q[1] - od[1]),
+                            tp[1] + ss * (q[0] - od[0]) + cc * (q[1] - od[1]))
+            hb, hh = Wn(pl.plan["ball"]), Wn(pl.plan["head"])
+            plan_eval = dict(ball_rel_err_cm=round(100 * math.hypot(hb[0] - ball[0], hb[1] - ball[1]), 1),
+                             head_rel_err_cm=round(100 * math.hypot(hh[0] - lane, hh[1]), 1),
+                             head_rel_lat_cm=round(100 * hh[1], 1))
         sim.set_cmd_vel(v, w)
         sim.step(CTRL_DT)
         bp, bv = sim.ball_state()
@@ -83,7 +117,7 @@ def run(mode, seed, t_max=90.0, odom_noise=0.01, video=None):
     res = dict(mode=mode, seed=seed, state=pl.state, t_strike=t_done, v_ball_max=round(vmax, 3),
                ball_end=(round(float(bp[0]), 3), round(float(bp[1]), 3)),
                pins_down=sim.pins_down(), log=pl.log,
-               plan_err_ball_cm=None)
+               plan_err_ball_cm=None, **plan_eval)
     if pl.plan and "ball" in pl.plan:
         # planner estimates are in odom = robot start pose; map to world to score them
         c0, s0 = math.cos(yaw0), math.sin(yaw0)
@@ -109,10 +143,11 @@ if __name__ == "__main__":
         vid = os.environ.get("VIDEO")
         if vid:
             os.makedirs(vid, exist_ok=True)
-        r, frames = run(mode, seed, video=vid)
+        r, frames = run(mode, seed, video=vid, method=os.environ.get("PERCEPTION", "color"),
+                        realistic=os.environ.get("REALISTIC", "0") == "1")
         if vid and frames:
             import imageio_ffmpeg
-            path = os.path.join(vid, f"closed_loop_{mode}_seed{seed}.mp4")
+            path = os.path.join(vid, f"closed_loop_{mode}_{os.environ.get('PERCEPTION', 'color')}_seed{seed}.mp4")
             w = imageio_ffmpeg.write_frames(path, (1280, 480), fps=20, quality=7, macro_block_size=8)
             w.send(None)
             for f in frames:
@@ -121,10 +156,10 @@ if __name__ == "__main__":
             print("video", path)
         results.append(r)
         print(seed, r["state"], "t_strike", r["t_strike"] and round(r["t_strike"], 1), "v", r["v_ball_max"],
-              "pins", r["pins_down"], "ball_end", r["ball_end"], {k: r.get(k) for k in ("ball_est_err_cm","head_est_err_cm","aim_yaw_err_deg","odom_drift_cm")}, f"({time.time()-t0:.0f}s)", flush=True)
+              "pins", r["pins_down"], "ball_end", r["ball_end"], {k: r.get(k) for k in ("ball_rel_err_cm","head_rel_err_cm","head_rel_lat_cm","aim_yaw_err_deg","odom_drift_cm")}, f"({time.time()-t0:.0f}s)", flush=True)
     ok = [r for r in results if r["state"] == "DONE"]
     print(f"{mode}: completed {len(ok)}/{N}, mean pins {np.mean([r['pins_down'] for r in results]):.2f}, "
           f"hit head-pin area {sum(r['pins_down']>0 for r in results)}/{N}")
     if out:
         os.makedirs(out, exist_ok=True)
-        json.dump(results, open(os.path.join(out, f"closed_loop_{mode}_{s0}.json"), "w"), indent=1)
+        json.dump(results, open(os.path.join(out, f"closed_loop_{mode}_{os.environ.get('PERCEPTION', 'color')}{'_real' if os.environ.get('REALISTIC') == '1' else ''}_{s0}.json"), "w"), indent=1)

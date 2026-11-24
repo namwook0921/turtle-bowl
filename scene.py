@@ -16,6 +16,11 @@ import math
 # --------------------------------------------------------------------------
 @dataclass
 class SceneParams:
+    # Rendering: "basic" (flat checker floor, one light: the original study) or
+    # "realistic" (wood floor texture, room walls, pin neck bands, several
+    # randomisable lights). Physics is identical in both.
+    visual: str = "basic"
+    visual_seed: int = 0                # varies floor texture, light placement, tints
     # Ball. ASSUMPTION: toy plastic bowling ball, not a 6 kg regulation ball
     # (a TurtleBot3 cannot meaningfully move a regulation ball).
     ball_radius: float = 0.050          # m (10 cm ball)
@@ -86,7 +91,75 @@ def _pin_xml(name, x, y, s, mass, fr):
       <geom class="pin" type="ellipsoid" size="{rbel:.4f} {rbel:.4f} {zbel*0.95:.4f}" pos="0 0 {zbel+0.01*s:.4f}" friction="{fr} 0.005 0.0001"/>
       <geom class="pin" type="capsule" size="{rneck:.4f}" fromto="0 0 {zbel*1.6:.4f} 0 0 {zhead:.4f}" friction="{fr} 0.005 0.0001"/>
       <geom class="pin" type="sphere" size="{rhead:.4f}" pos="0 0 {zhead:.4f}" friction="{fr} 0.005 0.0001"/>
+      <geom type="cylinder" size="{rneck*1.06:.4f} {0.012*s:.4f}" pos="0 0 {zbel*1.95:.4f}" rgba="0.75 0.08 0.08 1" contype="0" conaffinity="0" mass="0"/><!--band-->
     </body>"""
+
+
+def wood_texture(seed: int, path: str, size=512):
+    """Procedural light-wood plank floor (lab/gym floor look), written as PNG."""
+    import numpy as np, zlib, struct
+    rng = np.random.default_rng(seed)
+    h = w = size
+    yy, xx = np.mgrid[0:h, 0:w].astype(float)
+    plank_w = size // 6
+    plank = (xx // plank_w).astype(int)
+    base = np.array([0.80, 0.66, 0.47]) * rng.uniform(0.9, 1.08)
+    img = np.zeros((h, w, 3))
+    for k in range(plank.max() + 1):
+        m = plank == k
+        tone = rng.uniform(0.86, 1.08)
+        ph, fr = rng.uniform(0, 6.28), rng.uniform(0.03, 0.08)
+        grain = 0.05 * np.sin(fr * yy + 3 * np.sin(0.011 * xx + ph) + ph) + 0.03 * np.sin(0.4 * xx + ph)
+        img[m] = (base * tone)[None, :] * (1 + grain[m])[:, None]
+        # plank end joints
+        off = rng.integers(0, h)
+        img[m & (((yy + off) % (h // 2)) < 2)] *= 0.75
+    img[(xx % plank_w) < 2] *= 0.7
+    img += rng.normal(0, 0.015, img.shape)
+    img = (np.clip(img, 0, 1) * 255).astype(np.uint8)
+    raw = b"".join(b"\x00" + img[i].tobytes() for i in range(h))
+    def chunk(t, d):
+        c = struct.pack(">I", len(d)) + t + d
+        return c + struct.pack(">I", zlib.crc32(t + d) & 0xFFFFFFFF)
+    png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)) + \
+        chunk(b"IDAT", zlib.compress(raw, 6)) + chunk(b"IEND", b"")
+    with open(path, "wb") as f:
+        f.write(png)
+
+
+def _visuals(sp: SceneParams):
+    if sp.visual != "realistic":
+        return dict(
+            assets='<texture name="grid" type="2d" builtin="checker" rgb1="0.75 0.6 0.4" rgb2="0.7 0.55 0.35" width="300" height="300"/>'
+                   '<material name="lane" texture="grid" texrepeat="8 8"/>',
+            lights='<light pos="0.5 -1.0 2.5" dir="0 0.35 -1" directional="true" diffuse="0.6 0.6 0.6"/>',
+            room="", headlight='<headlight ambient="0.35 0.35 0.35" diffuse="0.4 0.4 0.4"/>')
+    import os, tempfile
+    import numpy as np
+    rng = np.random.default_rng(sp.visual_seed)
+    tex = os.path.join(tempfile.gettempdir(), f"tb3_bowling_wood_{sp.visual_seed % 8}.png")
+    if not os.path.exists(tex):
+        wood_texture(sp.visual_seed % 8, tex)
+    gain = rng.uniform(0.7, 1.15)              # room brightness
+    warm = rng.uniform(-0.06, 0.06)            # colour temperature
+    lights = []
+    for i in range(3):                         # ceiling panels
+        x, y = -1.0 + 1.3 * i + rng.uniform(-0.3, 0.3), rng.uniform(-0.8, 0.8)
+        d = 0.32 * gain
+        lights.append(f'<light pos="{x:.2f} {y:.2f} 2.6" dir="0 0 -1" diffuse="{d+warm:.3f} {d:.3f} {d-warm:.3f}" '
+                      f'specular="0.1 0.1 0.1" attenuation="1 0.05 0.02" cutoff="70" exponent="2" castshadow="{"true" if i == 1 else "false"}"/>')
+    wall = rng.uniform(0.6, 0.85, 3)
+    wall = wall * 0.5 + wall.mean() * 0.5
+    room = (f'<geom name="wall_back" type="box" size="0.02 2.0 0.6" pos="3.0 0 0.6" rgba="{wall[0]:.2f} {wall[1]:.2f} {wall[2]:.2f} 1" contype="0" conaffinity="0"/>'
+            f'<geom name="wall_l" type="box" size="4.0 0.02 0.6" pos="0 1.8 0.6" rgba="{wall[0]*0.95:.2f} {wall[1]*0.95:.2f} {wall[2]*0.95:.2f} 1" contype="0" conaffinity="0"/>'
+            f'<geom name="wall_r" type="box" size="4.0 0.02 0.6" pos="0 -1.8 0.6" rgba="{wall[0]*0.9:.2f} {wall[1]*0.9:.2f} {wall[2]*0.9:.2f} 1" contype="0" conaffinity="0"/>'
+            f'<geom name="baseboard" type="box" size="0.03 2.0 0.04" pos="2.97 0 0.04" rgba="0.25 0.25 0.27 1" contype="0" conaffinity="0"/>')
+    amb = 0.25 * gain
+    return dict(
+        assets=f'<texture name="wood" type="2d" file="{tex}"/>'
+               f'<material name="lane" texture="wood" texrepeat="12 5" specular="0.25" shininess="0.35" reflectance="0.04"/>',
+        lights="".join(lights), room=room,
+        headlight=f'<headlight ambient="{amb:.3f} {amb:.3f} {amb:.3f}" diffuse="0.15 0.15 0.15" specular="0 0 0"/>')
 
 
 def pin_positions(sp: SceneParams):
@@ -118,6 +191,10 @@ def build_xml(rp: RobotParams, sp: SceneParams, ball_xy=(0.3, 0.0),
     # Looks along robot +x, pitched down cam_pitch_deg. ASSUMPTION: 15 deg pitch.
     th = math.radians(rp.cam_pitch_deg)
     cam += (f'<camera name="robot_cam" pos="{cam_pos[0]+0.0065:.4f} 0 {cam_pos[2]:.4f}" fovy="48.8" '
+            f'xyaxes="0 -1 0 {math.sin(th):.5f} 0 {math.cos(th):.5f}"/>')
+    # Depth camera (RealSense D435-like: 58 deg vertical depth FOV), same mount.
+    # ASSUMPTION: the team adds a depth camera; a stock Burger has none.
+    cam += (f'<camera name="depth_cam" pos="{cam_pos[0]+0.0065:.4f} 0 {cam_pos[2]:.4f}" fovy="58" '
             f'xyaxes="0 -1 0 {math.sin(th):.5f} 0 {math.cos(th):.5f}"/>')
     cover = ""
     if rp.camera_mode in ("cover", "raised"):
@@ -160,6 +237,11 @@ def build_xml(rp: RobotParams, sp: SceneParams, ball_xy=(0.3, 0.0),
 
     q = (math.cos(robot_yaw / 2), 0, 0, math.sin(robot_yaw / 2))
     bx, by = ball_xy
+    vis = _visuals(sp)
+    if sp.visual == "realistic":
+        pins = pins.replace("<!--band-->", "")
+    else:
+        pins = "\n".join(l for l in pins.split("\n") if "<!--band-->" not in l)
     return f"""
 <mujoco model="turtlebot3_bowling">
   <compiler angle="radian" autolimits="true"/>
@@ -169,13 +251,13 @@ def build_xml(rp: RobotParams, sp: SceneParams, ball_xy=(0.3, 0.0),
     <default class="robot"><geom friction="0.3 0.005 0.0001" rgba="0.3 0.3 0.3 1"/></default>
     <default class="pin"><geom rgba="0.95 0.95 0.95 1"/></default>
   </default>
-  <visual><global offwidth="1920" offheight="1080"/><quality shadowsize="8192" offsamples="8"/><headlight ambient="0.35 0.35 0.35" diffuse="0.4 0.4 0.4"/></visual>
+  <visual><global offwidth="1920" offheight="1080"/><quality shadowsize="8192" offsamples="8"/>{vis["headlight"]}</visual>
   <asset>
-    <texture name="grid" type="2d" builtin="checker" rgb1="0.75 0.6 0.4" rgb2="0.7 0.55 0.35" width="300" height="300"/>
-    <material name="lane" texture="grid" texrepeat="8 8"/>
+    {vis["assets"]}
   </asset>
   <worldbody>
-    <light pos="0.5 -1.0 2.5" dir="0 0.35 -1" directional="true" diffuse="0.6 0.6 0.6"/>
+    {vis["lights"]}
+    {vis["room"]}
     <geom name="floor" solref="0.004 1" type="plane" size="5 2 0.1" material="lane" friction="{sp.floor_friction} 0.005 0.0001"/>
     <camera name="overview" pos="-0.6 -1.2 1.0" xyaxes="0.9 -0.45 0 0.25 0.5 0.83"/>
 

@@ -10,6 +10,7 @@ State machine
   GOTO_OBS  drive to an observation pose behind the ball, facing the pins
   OBSERVE   look again from close up, refine ball + pin estimates
   (ram) GOTO_STRIKE -> STRIKE: drive straight through the ball at full speed
+  (ram) CHECK  re-measure the ball from the run-up start, shift the start if it is off the line
   (bat) GOTO_APPROACH -> REVERSE_IN -> SPIN: back into the strike pose, spin CCW
   DONE / FAILED
 """
@@ -39,11 +40,14 @@ class PlannerParams:
     obs_side: float = 0.15            # ...and this far to the side, so the ball
                                       # doesn't hide the head pin from the camera
     pos_tol: float = 0.012            # m
+    strike_pos_tol: float = 0.005     # tighter, for the ram run-up start
     yaw_tol_deg: float = 1.0
     refine_max_shift: float = 0.03    # re-plan if refined pose moves more than this
     # ram
     ram_standoff: float = 0.40        # start of the run-up, from ball centre
     ram_follow: float = 0.12          # keep driving this far past first contact point
+    ram_check_tol: float = 0.008      # re-measure the ball from the run-up start; if it is
+    ram_check_max: int = 2            # this far off the line, shift the start (max n times)
     front_x: float = 0.065            # front of cover from axle (sim RobotParams)
     # bat (matches the sim bat: points out of the robot's right side)
     bat_length: float = 0.25
@@ -54,6 +58,8 @@ class PlannerParams:
     bat_reverse: float = 0.35         # back into strike pose over this distance
     bat_follow_deg: float = 40.0
     aim_offset_y: float = 0.0         # aim this far left(+)/right(-) of the head pin
+    head_method: str = "spread"       # spread: rack centre from all pin feet (colour camera)
+                                      # front: front-most pin centre (point cloud)
 
 
 @dataclass
@@ -66,7 +72,7 @@ class Estimates:
             return None
         return np.median(np.array(self.balls), axis=0)
 
-    def head_pin(self, from_xy):
+    def head_pin(self, from_xy, method="spread"):
         """Robust head-pin estimate from all pin foot points seen.
 
         Single foot points are noisy (merged blobs, partly hidden pins), but the
@@ -87,6 +93,11 @@ class Estimates:
         n = np.array([-u[1], u[0]])
         a = (keep - o) @ u                      # depth along ball->rack
         l = (keep - o) @ n                      # lateral
+        if method == "front":
+            # point-cloud pins are pin centres (not noisy feet), so simply take
+            # the front-most pin: everything within 4 cm of the nearest depth
+            front = a < np.percentile(a, 5) + 0.04
+            return np.median(keep[front], axis=0)
         lc = 0.5 * (np.percentile(l, 10) + np.percentile(l, 90))
         depth = np.percentile(a, 5)
         return o + depth * u + lc * n
@@ -113,14 +124,15 @@ class BowlingPlanner:
         self.state, self.t_state = s, t
         self.phase = None
 
-    def _goto(self, pose, x, y, yaw, reverse=False):
+    def _goto(self, pose, x, y, yaw, reverse=False, tol=None):
         """rotate-drive-rotate controller. Returns (v, w, done)."""
         p = self.p
+        pos_tol = p.pos_tol if tol is None else tol
         px, py, pth = pose
         dx, dy = x - px, y - py
         dist = math.hypot(dx, dy)
         if self.phase is None:
-            self.phase = "turn" if dist > p.pos_tol else "final"
+            self.phase = "turn" if dist > pos_tol else "final"
         if self.phase == "turn":
             hd = math.atan2(dy, dx) + (math.pi if reverse else 0.0)
             e = wrap(hd - pth)
@@ -133,10 +145,10 @@ class BowlingPlanner:
             along = dx * math.cos(pth) + dy * math.sin(pth)
             if reverse:
                 along = -along
-            if along < p.pos_tol or dist < p.pos_tol:
+            if along < pos_tol or dist < pos_tol:
                 self.phase = "final"
                 return 0.0, 0.0, False
-            v = float(np.clip(1.5 * along, 0.03, p.nav_lin))
+            v = float(np.clip(1.5 * along, 0.02 if pos_tol < 0.01 else 0.03, p.nav_lin))
             w = float(np.clip(2.0 * wrap(hd - pth), -0.8, 0.8)) if dist > 0.05 else 0.0
             return (-v if reverse else v), w, False
         # final heading
@@ -170,7 +182,7 @@ class BowlingPlanner:
     def _compute_plan(self, pose):
         p = self.p
         b = self.est.ball()
-        h = self.est.head_pin(b)
+        h = self.est.head_pin(b, p.head_method)
         if b is None or h is None:
             return None
         aim = np.array(h, float)
@@ -251,11 +263,45 @@ class BowlingPlanner:
             return 0.0, 0.0
 
         if st == "GOTO_STRIKE":
-            v, w, done = self._goto(pose, *self.plan["strike_start"])
+            v, w, done = self._goto(pose, *self.plan["strike_start"], tol=p.strike_pos_tol)
             if done:
-                self._set("STRIKE", t)
-                self.plan["strike_from"] = pose[:2]
+                if self.plan.get("checks", 0) < p.ram_check_max:
+                    # ramming is unforgiving: 2 cm sideways on a 10 cm ball is a
+                    # ~15 deg miss. Look at the ball once more from the run-up start.
+                    self.est.balls = []
+                    self.observing = True
+                    self._set("CHECK", t)
+                else:
+                    self._set("STRIKE", t)
+                    self.plan["strike_from"] = pose[:2]
             return v, w
+
+        if st == "CHECK":
+            if t - self.t_state < p.settle_s + p.observe_s:
+                return 0.0, 0.0
+            self.observing = False
+            self.plan["checks"] = self.plan.get("checks", 0) + 1
+            b = self.est.ball()
+            if b is not None:
+                yaw = self.plan["yaw"]
+                u = np.array([math.cos(yaw), math.sin(yaw)])
+                nl = np.array([-u[1], u[0]])
+                rel = b - np.asarray(pose[:2])
+                lat = float(rel @ nl)                  # ball offset from the run-up line
+                self.plan["check_lat"] = lat
+                if abs(lat) > p.ram_check_tol:
+                    # odometry drifted or the goto stopped short: re-anchor the plan on
+                    # the new ball measurement (same aim direction) and go again
+                    shift = b - np.asarray(self.plan["ball"])
+                    self.plan["ball"] = b
+                    self.plan["head"] = np.asarray(self.plan["head"]) + shift
+                    s_ = b - p.ram_standoff * u
+                    self.plan["strike_start"] = (s_[0], s_[1], yaw)
+                    self._set("GOTO_STRIKE", t)
+                    return 0.0, 0.0
+            self._set("STRIKE", t)
+            self.plan["strike_from"] = pose[:2]
+            return 0.0, 0.0
 
         if st == "STRIKE":
             travelled = math.hypot(pose[0] - self.plan["strike_from"][0], pose[1] - self.plan["strike_from"][1])

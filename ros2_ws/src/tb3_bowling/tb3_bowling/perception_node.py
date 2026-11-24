@@ -1,8 +1,16 @@
 """Ball + pin perception node. Same node for MuJoCo and the real Pi camera.
 
+Two methods (parameter `method`):
+  color  RGB camera, HSV ball + white pins, rays intersected with the floor
+  cloud  depth camera -> point cloud, RANSAC floor plane, clustering, sphere/pin
+         fitting (core/pointcloud.py, HW5-style). Doesn't depend on colours or
+         lighting, and the fitted floor corrects camera pitch/height errors.
+
 Subscribes
-  camera/image_raw        sensor_msgs/Image            (or .../compressed with compressed:=true)
-  camera/camera_info      sensor_msgs/CameraInfo       (intrinsics; falls back to params)
+  color: camera/image_raw  sensor_msgs/Image (or .../compressed with compressed:=true)
+         camera/camera_info
+  cloud: camera/depth/image_rect_raw  sensor_msgs/Image 32FC1 (m) or 16UC1 (mm)
+         camera/depth/camera_info
 Publishes (all stamped with the image time, frame base_footprint)
   bowling/ball            geometry_msgs/PointStamped   only when the ball is seen
   bowling/pins            geometry_msgs/PoseArray      pin foot points, every frame (may be empty)
@@ -15,7 +23,8 @@ from sensor_msgs.msg import Image, CameraInfo, CompressedImage
 from geometry_msgs.msg import PointStamped, PoseArray, Pose
 
 from .core.perception import Detector, PerceptionParams
-from .ros_utils import image_to_rgb, compressed_to_rgb, rgb_to_image
+from .core.pointcloud import CloudDetector, CloudParams
+from .ros_utils import image_to_rgb, compressed_to_rgb, rgb_to_image, depth_to_metres
 
 
 class PerceptionNode(Node):
@@ -40,15 +49,33 @@ class PerceptionNode(Node):
         self.use_camera_info = P("use_camera_info", True)
         self.publish_debug = P("publish_debug", True)
         self.frame = P("base_frame", "base_footprint")
-        self.det = Detector(p)
+        self.method = P("method", "color")
         sensor_qos = QoSProfile(depth=2, reliability=ReliabilityPolicy.BEST_EFFORT)
-        if P("compressed", False):
-            self.create_subscription(CompressedImage, "camera/image_raw/compressed",
-                                     lambda m: self._on_image(m, compressed_to_rgb(m)), sensor_qos)
+        if self.method == "cloud":
+            c = CloudParams()
+            cp = CloudParams(
+                cam_x=P("depth_cam_x", p.cam_x), cam_y=P("depth_cam_y", p.cam_y),
+                cam_z=P("depth_cam_z", p.cam_z), cam_pitch_deg=P("depth_cam_pitch_deg", p.cam_pitch_deg),
+                stride=P("cloud_stride", c.stride), max_range=P("cloud_max_range", c.max_range),
+                plane_threshold=P("plane_threshold", c.plane_threshold),
+                plane_iterations=P("plane_iterations", c.plane_iterations),
+                min_height=P("object_min_height", c.min_height), cell=P("cluster_cell", c.cell),
+                ball_radius=p.ball_radius,
+                pin_height_range=tuple(P("pin_height_range", list(c.pin_height_range))),
+                pin_radius=P("pin_radius", c.pin_radius))
+            self.det = CloudDetector(cp)
+            self.create_subscription(Image, "camera/depth/image_rect_raw",
+                                     lambda m: self._on_image(m, depth_to_metres(m)), sensor_qos)
+            self.create_subscription(CameraInfo, "camera/depth/camera_info", self._on_info, 10)
         else:
-            self.create_subscription(Image, "camera/image_raw",
-                                     lambda m: self._on_image(m, image_to_rgb(m)), sensor_qos)
-        self.create_subscription(CameraInfo, "camera/camera_info", self._on_info, 10)
+            self.det = Detector(p)
+            if P("compressed", False):
+                self.create_subscription(CompressedImage, "camera/image_raw/compressed",
+                                         lambda m: self._on_image(m, compressed_to_rgb(m)), sensor_qos)
+            else:
+                self.create_subscription(Image, "camera/image_raw",
+                                         lambda m: self._on_image(m, image_to_rgb(m)), sensor_qos)
+            self.create_subscription(CameraInfo, "camera/camera_info", self._on_info, 10)
         self.pub_ball = self.create_publisher(PointStamped, "bowling/ball", 10)
         self.pub_pins = self.create_publisher(PoseArray, "bowling/pins", 10)
         self.pub_dbg = self.create_publisher(Image, "bowling/debug_image", 2)
@@ -76,10 +103,15 @@ class PerceptionNode(Node):
             pa.poses.append(ps)
         self.pub_pins.publish(pa)
         if self.publish_debug and self.pub_dbg.get_subscription_count() > 0:
-            self.pub_dbg.publish(rgb_to_image(self.det.debug_image(rgb, d), stamp, msg.header.frame_id, "bgr8"))
+            dbg = self.det.debug_image(rgb, d)
+            self.pub_dbg.publish(rgb_to_image(dbg, stamp, msg.header.frame_id, "bgr8"))
         self.n += 1
         if self.n % 50 == 1:
-            self.get_logger().info(f"frame {self.n}: ball={d.ball and tuple(round(v, 2) for v in d.ball)} pins={len(d.pins)}")
+            extra = ""
+            if self.method == "cloud" and "cam_height" in self.det.last:
+                extra = (f" floor fit: cam height {self.det.last['cam_height']:.3f} m,"
+                         f" pitch {self.det.last['pitch_est_deg']:.1f} deg")
+            self.get_logger().info(f"frame {self.n}: ball={d.ball and tuple(round(v, 2) for v in d.ball)} pins={len(d.pins)}{extra}")
 
 
 def main():

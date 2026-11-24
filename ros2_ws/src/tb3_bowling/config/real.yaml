@@ -21,6 +21,17 @@ bowling_perception:
     # or tape a coloured band on each pin and switch to a hue threshold.
     pin_s_max: 50
     pin_v_min: 110
+    # ---- perception:=cloud (depth camera, core/pointcloud.py) ----
+    # RETUNE: depth camera mount, measured like cam_x/cam_z. A wrong pitch/height is
+    # mostly absorbed by the RANSAC floor fit (the node logs the fitted values: copy
+    # them here), but x/y offsets are not.
+    depth_cam_x: 0.06
+    depth_cam_y: 0.0
+    depth_cam_z: 0.095
+    depth_cam_pitch_deg: 15.0
+    plane_threshold: 0.012  # RANSAC inlier distance (m); raise to ~0.02 on a bumpy/carpet floor
+    pin_height_range: [0.12, 0.27]   # RETUNE: your pins' height (m), with a few cm margin
+    pin_radius: 0.03                 # RETUNE: pin radius at the widest point
 bowler:
   ros__parameters:
     cmd_vel_stamped: false # RETUNE: true if `ros2 topic info /cmd_vel` on the robot shows TwistStamped

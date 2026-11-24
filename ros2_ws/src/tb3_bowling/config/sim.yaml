@@ -10,6 +10,11 @@ bowling_perception:
     ball_hsv_hi: [130, 255, 255]
     pin_s_max: 50
     pin_v_min: 110
+    # perception:=cloud uses the depth camera at the same mount
+    depth_cam_x: 0.0515
+    depth_cam_y: 0.0
+    depth_cam_z: 0.095
+    depth_cam_pitch_deg: 15.0
 bowler:
   ros__parameters:
     ball_radius: 0.05
