@@ -48,8 +48,8 @@ BALLS = {
                          "2 1/4in pool ball, 168 g, solid orange"),
     # The ball that comes with a mini toy bowling set (STOBOK-type listing: 2.76in = 70 mm
     # balls, whole 12-piece set 4.6 oz -> ~10-12 g per piece). Mass and Crr UNMEASURED.
-    "toy70": BallSpec("toy70", 0.035, 0.012, True, (0.015, 0.06), (0.95, 0.12, 0.10, 1.0),
-                      "70 mm hollow plastic toy ball, ~12 g"),
+    "toy70": BallSpec("toy70", 0.035, 0.012, True, (0.015, 0.06), (0.10, 0.30, 0.90, 1.0),
+                      "70 mm hollow plastic toy ball, ~12 g (blue: not the pin-band red)"),
 }
 
 
@@ -249,8 +249,9 @@ def u_geometry(ws: WorldSpec):
     back_x = 0.052                      # front face of the U's back plate, from the axle
     half_in = r + 0.006                 # 6 mm play each side
     top = 2 * r * 0.8                   # covers the ball centre with margin
-    if ws.mount.cam_z < 0.08 and abs(ws.mount.cam_y - ws.mount.u_y) < half_in + 0.01:
-        top = min(top, ws.mount.cam_z - 0.006)   # keep below a low camera that looks over it
+    if ws.mount.cam_z < 0.08:
+        # keep the U below a low camera: a U wall just beside the lens hides a quarter of the image
+        top = min(top, ws.mount.cam_z - 0.008)
     arm_len = 1.8 * r                   # shorter arms let the ball roll out when the robot stops or steers (tested)
     return dict(back_x=back_x, y=ws.mount.u_y, half_in=half_in, top=top, arm_len=arm_len,
                 ball_x=back_x + r)
@@ -347,7 +348,7 @@ def build_xml(ws: WorldSpec, tex_dir: str | None = None) -> str:
     <default class="pla"><geom friction="0.3 0.005 0.0001" rgba="0.95 0.75 0.1 1" solref="0.004 0.7"/></default>
     <default class="pin"><geom rgba="{ws.pins.rgba[0]} {ws.pins.rgba[1]} {ws.pins.rgba[2]} 1" friction="0.6 0.005 0.0001" solref="0.004 0.6" condim="4"/></default>
   </default>
-  <visual><global offwidth="1600" offheight="1200"/><quality shadowsize="4096" offsamples="4"/>
+  <visual><global offwidth="1600" offheight="1200"/><map znear="0.0004" zfar="40"/><quality shadowsize="4096" offsamples="4"/>
     <headlight ambient="{amb:.3f} {amb:.3f} {amb:.3f}" diffuse="0.12 0.12 0.12" specular="0 0 0"/></visual>
   <asset>
     <texture name="carpet" type="2d" file="{tex}"/>

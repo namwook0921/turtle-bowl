@@ -36,6 +36,14 @@ class Referee:
             _, _, yaw = s.true_pose()
             h = np.array([math.cos(yaw), math.sin(yaw)])
             rel = np.array(pmin) - b
+            # where the robot thought the target was, in world coordinates (odom = start pose)
+            x0, y0, th0 = s.ws.layout.robot_xy[0], s.ws.layout.robot_xy[1], s.ws.layout.robot_yaw
+            tw = None
+            if info and info.get("target"):
+                tx, ty = info["target"]
+                tw = (x0 + math.cos(th0) * tx - math.sin(th0) * ty, y0 + math.sin(th0) * tx + math.cos(th0) * ty)
+            self.cur.update(target_world_est=tw, target_true_nearest=[float(v) for v in min(pins, key=lambda q: math.dist(q, tw)) ] if tw else None,
+                            pose_true=list(s.true_pose()), pose_odom=(info or {}).get("pose"))
             self.cur.update(released=True, t_release=t - self.t_ball,
                             gap_true=float(dmin - s.ws.ball.radius - s.ws.pins.width / 2),
                             lat_true=float(-rel[0] * h[1] + rel[1] * h[0]),

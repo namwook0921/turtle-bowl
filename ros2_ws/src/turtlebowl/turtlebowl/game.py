@@ -41,6 +41,7 @@ class GameParams:
     pin_radius: float = 0.020
     # behaviour
     release_gap: float = 0.025         # ball surface -> pin surface when the robot stops
+    stop_latency: float = 0.09         # s from deciding to stop until the wheels stop (Wi-Fi + motor); lead the stop by v * this
     v_push: float = 0.22
     v_approach: float = 0.12
     v_travel: float = 0.20
@@ -145,6 +146,8 @@ class Game:
         self.events = []
         self.next_requested = False
         self.t = 0.0
+        self.live_pins = (-1e9, [])
+        self.last_live_used = -1e9
 
     # ------------------------------------------------------------------ inputs
     def on_odom(self, t, x, y, yaw):
@@ -175,10 +178,14 @@ class Game:
         if b is not None and self.state not in ("PUSH", "RELEASED", "BACKOFF"):
             w = 1.0 / (0.15 + b["range"]) ** 2
             self.ball.add(stamp, to_odom(b["x"], b["y"]), w)
+        live = []
         for pdet in det.get("pins", []):
             if pdet["range"] < 2.8:
                 w = 1.0 / (0.2 + pdet["range"]) ** 2
-                self.pins.add(stamp, to_odom(pdet["x"], pdet["y"]), w)
+                q = to_odom(pdet["x"], pdet["y"])
+                self.pins.add(stamp, q, w)
+                live.append((q, pdet["range"], pdet.get("how", "foot")))
+        self.live_pins = (stamp, live)
 
     def request_next(self):
         self.next_requested = True
@@ -356,18 +363,23 @@ class Game:
             Lx = x + math.cos(yaw) * p.ball_x_in_u - math.sin(yaw) * p.u_y
             Ly = y + math.sin(yaw) * p.ball_x_in_u + math.cos(yaw) * p.u_y
             dist_T = math.hypot(T[0] - Lx, T[1] - Ly)
-            if dist_T > p.freeze_target_dist:
-                pins = self.pins.confirmed(1)
-                if pins:
-                    near = min(pins, key=lambda q: math.dist(q, T))
-                    if math.dist(near, T) < 0.06:
-                        T = self.target = near
+            st_live, live = self.live_pins
+            if dist_T > p.freeze_target_dist and st_live > self.last_live_used:
+                # re-aim on this frame's pins: close-range estimates beat the far-away map.
+                # Take the detected pin nearest the current target (within 12 cm).
+                self.last_live_used = st_live
+                cands = [(math.dist(q, T), q) for q, rng, how in live if how == "foot" and rng < 1.2]
+                if cands:
+                    dmin, q = min(cands)
+                    if dmin < 0.12:
+                        a = 0.5
+                        T = self.target = (a * q[0] + (1 - a) * T[0], a * q[1] + (1 - a) * T[1])
             hx, hy = math.cos(yaw), math.sin(yaw)
             along = (T[0] - Lx) * hx + (T[1] - Ly) * hy
             lat = -(T[0] - Lx) * hy + (T[1] - Ly) * hx
             gap = along - p.pin_radius - p.ball_radius
-            if gap <= p.release_gap:
-                self.release_info = dict(t=t, along=along, lat=lat, gap_est=gap)
+            if gap <= p.release_gap + p.v_push * p.stop_latency:
+                self.release_info = dict(t=t, along=along, lat=lat, gap_est=gap, target=list(T), pose=[x, y, yaw])
                 self._set("RELEASED")
                 return 0.0, 0.0
             err = math.atan2(lat, max(along, 0.05))
@@ -420,6 +432,15 @@ class Game:
         dist = math.hypot(dx, dy)
         if dist < 0.025:
             return 0.0, 0.0, True
+        if dist < 0.10 and getattr(self, "_wp_close", None) == wp:
+            # close in: never turn on the spot (a 2 cm side offset is a big angle); creep along
+            # the heading and call it reached once alongside
+            along = dx * math.cos(yaw) + dy * math.sin(yaw)
+            if along < 0.01:
+                return 0.0, 0.0, True
+            return 0.06, 0.0, False
+        if dist < 0.10:
+            self._wp_close = wp
         err = wrap(math.atan2(dy, dx) - yaw)
         if abs(err) > 0.4:
             return 0.0, float(np.clip(2.5 * err, -self.p.w_turn, self.p.w_turn)), False

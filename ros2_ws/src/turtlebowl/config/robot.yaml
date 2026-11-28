@@ -1,0 +1,28 @@
+# Workstation-side parameters for the REAL robot. Every MEASURE line needs a tape
+# measure / scale; the sim's defaults are the 'side_u' mount with a billiard ball and
+# 15 cm toy pins. Positions are in base_footprint (floor point under the wheel axle,
+# x forward, y left).
+bowl_perception:
+  ros__parameters:
+    compressed: true                    # subscribe to image_raw/compressed (raw 640x480 over Wi-Fi is ~220 Mbit/s at 30 fps)
+    image_topic: /image_raw/compressed  # /<ROBOT>/image_raw/compressed on namespaced robots (Lab 4)
+    camera_info_topic: /camera_info     # /<ROBOT>/camera_info
+    cam_x: 0.044                        # MEASURE: lens, forward of the axle
+    cam_y: 0.0                          # MEASURE: lens, left of centre
+    cam_z: 0.045                        # MEASURE: lens height above the floor
+    cam_pitch_up_deg: 8.12              # MEASURE (Lab 4 staff value for the old mount); ranging is insensitive to it
+    cam_roll_deg: -0.17
+    ball_radius: 0.0286                 # MEASURE: 2 1/4in pool ball
+    ball_hsv: [3, 120, 70, 22, 255, 255]          # orange; TUNE on a real frame under the room lights
+    pin_height: 0.15                    # MEASURE
+    pin_width: 0.040                    # MEASURE: widest diameter
+    band_z: 0.100                       # MEASURE: height of the coloured band's centre
+    band_width: 0.0194                  # MEASURE: band diameter
+    band_hsv: [0, 110, 60, 4, 255, 255, 172, 110, 60, 180, 255, 255]   # red bands; TUNE
+bowler:
+  ros__parameters:
+    ball_x_in_u: 0.0806                 # MEASURE: ball centre when it sits against the U's back plate
+    u_y: 0.045                          # MEASURE: U centre line, left of the robot centre
+    ball_radius: 0.0286
+    pin_radius: 0.020
+    release_gap: 0.025                  # TUNE on the carpet: how short of the pin to stop
