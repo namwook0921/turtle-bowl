@@ -70,7 +70,10 @@ def summarise_one(r):
 def summarise(rs):
     balls = [b for r in rs for b in r.get("balls", [])]
     rel = [b for b in balls if b.get("released")]
-    frames_ok = [r for r in rs if not r.get("error") and len(r["balls"]) == 2 and all(b.get("released") for b in r["balls"])]
+    frames_ok = [r for r in rs if not r.get("error") and r["balls"] and all(b.get("released") for b in r["balls"])
+                 and (len(r["balls"]) == 2 or r.get("total_pins") == 10)]
+    sg = [b["stop_gap"] * 100 for b in rel if b.get("stop_gap") is not None]
+    clean = [b for b in rel if b.get("robot_pin_contacts", 0) == 0]
     s = dict(episodes=len(rs), crashed=sum(1 for r in rs if r.get("error")),
              balls=len(balls), released=len(rel), frames_complete=len(frames_ok),
              pins_per_frame=float(np.mean([r["total_pins"] for r in rs if r.get("total_pins") is not None])) if rs else None,
@@ -79,6 +82,10 @@ def summarise(rs):
              abs_lat_cm=[float(np.percentile([abs(b["lat_true"]) * 100 for b in rel], q)) for q in (50, 90)] if rel else None,
              time_per_ball_s=float(np.median([b["t_used"] for b in balls])) if balls else None,
              robot_pin_contacts=int(sum(b.get("robot_pin_contacts", 0) > 0 for b in balls)),
+             stop_gap_cm=[float(np.percentile(sg, q)) for q in (10, 50, 90)] if sg else None,
+             stopped_short_share=float(np.mean([g > 0 for g in sg])) if sg else None,
+             pins_per_clean_ball=float(np.mean([b["pins_down"] for b in clean])) if clean else None,
+             clean_balls=len(clean),
              failures=sorted({b.get("end_state") for b in balls if not b.get("released")} - {None}))
     return s
 

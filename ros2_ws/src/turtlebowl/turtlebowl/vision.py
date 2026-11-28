@@ -42,7 +42,7 @@ class VisionParams:
     band_hsv: list = field(default_factory=lambda: [[0, 110, 60, 4, 255, 255], [172, 110, 60, 180, 255, 255]])  # red
     pin_s_max: int = 70
     pin_v_min: int = 100
-    pin_foot_tol_deg: float = 2.5      # allowed mismatch between foot angle and band-implied distance
+    pin_foot_tol_deg: float = 4.0      # allowed mismatch between foot angle and band-implied distance
     max_range: float = 3.5
 
 
@@ -271,7 +271,7 @@ class Vision:
             d, how = d_width, "width"
         if not (0.06 < d < p.max_range):
             return None
-        dd = d + p.pin_width / 2           # visible face -> pin axis
+        dd = d + p.pin_width / 2           # visible face -> pin axis (best fit vs ground truth in sim)
         x = self.t[0] + dd * math.cos(bearing)
         y = self.t[1] + dd * math.sin(bearing)
         size = (foot - vb) if foot is not None else band_w_px

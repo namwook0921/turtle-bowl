@@ -22,6 +22,7 @@ class Referee:
         self.t_end_req = None
         self.finished = False
         self.fouls0 = 0
+        self.watch_stop = False
 
     def on_state(self, t, state, info=None):
         if state == self.robot_state:
@@ -44,6 +45,7 @@ class Referee:
                 tw = (x0 + math.cos(th0) * tx - math.sin(th0) * ty, y0 + math.sin(th0) * tx + math.cos(th0) * ty)
             self.cur.update(target_world_est=tw, target_true_nearest=[float(v) for v in min(pins, key=lambda q: math.dist(q, tw)) ] if tw else None,
                             pose_true=list(s.true_pose()), pose_odom=(info or {}).get("pose"))
+            self.watch_stop = True
             self.cur.update(released=True, t_release=t - self.t_ball,
                             gap_true=float(dmin - s.ws.ball.radius - s.ws.pins.width / 2),
                             lat_true=float(-rel[0] * h[1] + rel[1] * h[0]),
@@ -58,6 +60,21 @@ class Referee:
         if self.finished:
             return None
         s = self.sim
+        if self.watch_stop:
+            # the rule is that the ROBOT stops short: gap between the U's ball spot (where the
+            # ball would be had it stayed in the U) and the nearest standing pin, once stopped
+            v = float(np.linalg.norm(s.d.cvel[s.base][3:5]))
+            if v < 0.005:
+                from .world import u_geometry
+                u = u_geometry(s.ws)
+                x, y, yaw = s.true_pose()
+                bx = x + math.cos(yaw) * u["ball_x"] - math.sin(yaw) * u["y"]
+                by = y + math.sin(yaw) * u["ball_x"] + math.cos(yaw) * u["y"]
+                pins = [(px, py) for i, (px, py, _) in enumerate(s.pin_state()) if i in self.standing]
+                d = min(math.dist((bx, by), q) for q in pins)
+                self.cur["stop_gap"] = float(d - s.ws.ball.radius - s.ws.pins.width / 2)
+                self.cur["robot_pin_contacts_at_stop"] = s.fouls - self.fouls0
+                self.watch_stop = False
         if self.t_end_req is None and t - self.t_ball > self.ball_timeout:
             self.t_end_req = t
             self.cur["end_state"] = "TIMEOUT:" + self.robot_state

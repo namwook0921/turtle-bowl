@@ -26,3 +26,4 @@ bowler:
     ball_radius: 0.0286
     pin_radius: 0.020
     release_gap: 0.025                  # TUNE on the carpet: how short of the pin to stop
+    stop_bias: 0.015                    # CALIBRATE: drive at a pin, measure the real stop gap, adjust

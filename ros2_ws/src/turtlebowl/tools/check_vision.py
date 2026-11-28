@@ -10,6 +10,7 @@ from turtlebowl.vision import Vision, VisionParams
 mount = sys.argv[1] if len(sys.argv) > 1 else "side_u"
 N = int(sys.argv[2]) if len(sys.argv) > 2 else 40
 perr = float(sys.argv[3]) if len(sys.argv) > 3 else 0.0
+zerr = float(os.environ.get('ZERR', '0'))
 out = sys.argv[4] if len(sys.argv) > 4 else None
 rng = np.random.default_rng(3)
 eb, ep, nb, npn, fb, fp_, tb, tp = [], [], 0, 0, 0, 0, 0, 0
@@ -25,7 +26,7 @@ for k in range(N):
     img = cv2.cvtColor(s.render_camera(), cv2.COLOR_RGB2BGR)
     img = cv2.imdecode(cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 80])[1], cv2.IMREAD_COLOR)   # as over ROS
     m = ws.mount
-    v = Vision(VisionParams(cam_x=m.cam_x, cam_y=m.cam_y, cam_z=m.cam_z, cam_pitch_up_deg=m.cam_pitch_up_deg + perr,
+    v = Vision(VisionParams(cam_x=m.cam_x, cam_y=m.cam_y, cam_z=m.cam_z + zerr, cam_pitch_up_deg=m.cam_pitch_up_deg + perr,
                             cam_roll_deg=m.cam_roll_deg, ball_radius=ws.ball.radius, pin_height=ws.pins.height, pin_width=ws.pins.width,
                             band_z=ws.pins.band_z, band_width=2 * (0.0097 if ws.pins.kind == 'toy' else ws.pins.width / 2 + 0.0003)))
     cs = ws.camera

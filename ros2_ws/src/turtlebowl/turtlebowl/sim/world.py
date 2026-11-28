@@ -360,7 +360,7 @@ def build_xml(ws: WorldSpec, tex_dir: str | None = None) -> str:
          object carries its own carpet friction (wheels, pins, ball). -->
     <geom name="floor" type="plane" size="6 6 0.1" material="carpet" friction="0.3 0.002 0"/>
     {room}
-    <camera name="overview" pos="-0.9 -1.9 1.7" xyaxes="0.85 -0.53 0 0.33 0.53 0.78"/>
+    <camera name="overview" pos="1.0 -1.75 1.35" xyaxes="1 0 0 0 0.593 0.805" fovy="50"/>
     <camera name="top" pos="1.0 0 3.2" xyaxes="1 0 0 0 1 0" fovy="45"/>
     <body name="base" childclass="robot" pos="{L.robot_xy[0]} {L.robot_xy[1]} {r}" quat="{qz[0]:.6f} 0 0 {qz[1]:.6f}">
       <freejoint name="base_j"/>

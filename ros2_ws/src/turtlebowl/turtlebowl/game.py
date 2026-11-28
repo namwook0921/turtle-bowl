@@ -42,6 +42,7 @@ class GameParams:
     # behaviour
     release_gap: float = 0.025         # ball surface -> pin surface when the robot stops
     stop_latency: float = 0.09         # s from deciding to stop until the wheels stop (Wi-Fi + motor); lead the stop by v * this
+    stop_bias: float = 0.015           # close-range overestimate of the pin distance, measured in sim; RE-MEASURE on the robot
     v_push: float = 0.22
     v_approach: float = 0.12
     v_travel: float = 0.20
@@ -428,7 +429,7 @@ class Game:
             along = (T[0] - Lx) * hx + (T[1] - Ly) * hy
             lat = -(T[0] - Lx) * hy + (T[1] - Ly) * hx
             gap = along - p.pin_radius - p.ball_radius
-            if gap <= p.release_gap + p.v_push * p.stop_latency:
+            if gap <= p.release_gap + p.v_push * p.stop_latency + p.stop_bias:
                 if abs(lat) > p.pin_radius + p.ball_radius and self.retries < 1:
                     # the ball would miss: do not throw; back off and line up again
                     self.retries += 1
