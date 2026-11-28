@@ -154,6 +154,8 @@ class Game:
         self.t = 0.0
         self.live_pins = (-1e9, [])
         self.last_live_used = -1e9
+        self.t_next_req = -1e9
+        self.retries = 0
 
     # ------------------------------------------------------------------ inputs
     def on_odom(self, t, x, y, yaw):
@@ -174,6 +176,8 @@ class Game:
         return (a[1] + f * (b[1] - a[1]), a[2] + f * (b[2] - a[2]), a[3] + f * wrap(b[3] - a[3]))
 
     def on_detections(self, stamp, det):
+        if stamp < self.t_next_req + 0.2:
+            return      # captured before the ball was moved for the next throw (late frames)
         pose = self.pose_at(stamp)
         if pose is None:
             return
@@ -181,7 +185,7 @@ class Game:
         c, s = math.cos(yaw), math.sin(yaw)
         to_odom = lambda bx, by: (x + c * bx - s * by, y + s * bx + c * by)
         b = det.get("ball")
-        if b is not None and self.state not in ("PUSH", "RELEASED", "BACKOFF"):
+        if b is not None and self.state not in ("PUSH", "RELEASED", "BACKOFF", "RETRY_BACK"):
             w = 1.0 / (0.15 + b["range"]) ** 2
             self.ball.add(stamp, to_odom(b["x"], b["y"]), w, b["range"])
         live = []
@@ -195,6 +199,7 @@ class Game:
 
     def request_next(self):
         self.next_requested = True
+        self.t_next_req = self.t
 
     # ------------------------------------------------------------------ helpers
     def _set(self, st):
@@ -357,6 +362,19 @@ class Game:
                 self._set("PLAN")
                 return 0.0, 0.0
             self._restage = 0
+            # if still not lined up on T (gave up re-staging), aim at the pin this heading
+            # actually points at, if any is close enough to the line
+            B = np.array(self.ball.mean())
+            hdir = np.array([math.cos(yaw), math.sin(yaw)])
+            nrm = np.array([-hdir[1], hdir[0]])
+            def line_off(q):
+                r = np.array(q) - B
+                return abs(float(np.dot(r, nrm))) if np.dot(r, hdir) > 0.05 else 9.0
+            pins = self.pins.confirmed(min_n=1, max_range=1.6, since=self.t_state - 3.0) or self.pins.confirmed()
+            if pins and line_off(T) > 0.03:
+                best = min(pins, key=line_off)
+                if line_off(best) < line_off(T):
+                    T = best
             self.target = T
             self._set("APPROACH")
             return 0.0, 0.0
@@ -411,12 +429,27 @@ class Game:
             lat = -(T[0] - Lx) * hy + (T[1] - Ly) * hx
             gap = along - p.pin_radius - p.ball_radius
             if gap <= p.release_gap + p.v_push * p.stop_latency:
+                if abs(lat) > p.pin_radius + p.ball_radius and self.retries < 1:
+                    # the ball would miss: do not throw; back off and line up again
+                    self.retries += 1
+                    self.log(f"[{t:7.2f}] would miss by {lat*100:.0f} cm: backing off to retry")
+                    self.backoff_start = (x, y)
+                    self._set("RETRY_BACK")
+                    return 0.0, 0.0
                 self.release_info = dict(t=t, along=along, lat=lat, gap_est=gap, target=list(T), pose=[x, y, yaw])
                 self._set("RELEASED")
                 return 0.0, 0.0
             err = math.atan2(lat, max(along, 0.05))
             w = float(np.clip(2.0 * err, -p.push_w_max, p.push_w_max))
             return p.v_push, w
+
+        if st == "RETRY_BACK":
+            if math.dist((x, y), self.backoff_start) > 0.25 or t - self.t_state > 5:
+                self.ball.clear()            # the ball has moved with us: find it again
+                self.scan_start_yaw = None
+                self._set("SEARCH")
+                return 0.0, 0.0
+            return -0.12, 0.0
 
         if st == "RELEASED":
             if t - self.t_state > 1.5:
@@ -439,6 +472,7 @@ class Game:
                 self.target = None
                 self.scan_start_yaw = None
                 self.explore_n = 0
+                self.retries = 0
                 self._set("SEARCH")
             return 0.0, 0.0
 
