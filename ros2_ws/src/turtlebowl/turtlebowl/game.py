@@ -214,7 +214,9 @@ class Game:
 
     def _target_pin(self, fresh_since=None):
         pins = self.pins.confirmed()
-        if len(pins) < self.p.min_pins or self.ball.n < 2:
+        # ball 2 may face only one or two standing pins
+        need = self.p.min_pins if self.ball_count == 0 else 1
+        if len(pins) < need or self.ball.n < 2:
             return None
         near = self.pins.confirmed(max_range=1.5)
         if len(near) >= 2:
