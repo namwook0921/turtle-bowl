@@ -65,19 +65,21 @@ class Track:
         self.gate = gate
         self.horizon = horizon
 
-    def add(self, t, xy, weight=1.0):
+    def add(self, t, xy, weight=1.0, rng=1.0):
         if self.obs:
             m = self.mean()
             if math.dist(m, xy) > self.gate and len(self.obs) >= 3:
-                # far from the current estimate: start over only if the old track is stale
-                if t - self.obs[-1][0] < self.horizon:
+                # disagrees with the current estimate: trust it only if seen from much closer
+                # (a wrong early track must not lock the real ball out), or if the track is stale
+                closest = min(o[4] for o in self.obs)
+                if rng > 0.7 * closest and t - self.obs[-1][0] < self.horizon:
                     return False
                 self.obs.clear()
-        self.obs.append((t, xy[0], xy[1], weight))
+        self.obs.append((t, xy[0], xy[1], weight, rng))
         return True
 
     def mean(self):
-        a = np.array([(x, y, w) for _, x, y, w in self.obs])
+        a = np.array([(o[1], o[2], o[3]) for o in self.obs])
         w = a[:, 2]
         return (float(np.median(a[:, 0])) if len(a) < 4 else float((a[:, 0] * w).sum() / w.sum()),
                 float(np.median(a[:, 1])) if len(a) < 4 else float((a[:, 1] * w).sum() / w.sum()))
@@ -94,29 +96,33 @@ class Track:
 
 
 class PinMap:
-    """Cluster pin sightings (odom frame)."""
+    """Cluster pin sightings (odom frame). Far sightings (> ~1.5 m) are noisy (tens of cm),
+    so each cluster remembers the closest range it was seen from, and the planner prefers
+    clusters that were seen up close and recently."""
 
     def __init__(self, merge=0.045):
-        self.pins = []      # [sum_x, sum_y, sum_w, n, last_t]
+        self.pins = []      # [sum_x, sum_y, sum_w, n, last_t, min_range]
         self.merge = merge
 
-    def add(self, t, xy, w=1.0):
-        best, bd = None, self.merge
+    def add(self, t, xy, w=1.0, rng=1.0):
+        best, bd = None, self.merge + (0.04 if rng > 1.5 else 0.0)
         for p in self.pins:
             d = math.dist((p[0] / p[2], p[1] / p[2]), xy)
             if d < bd:
                 best, bd = p, d
         if best is None:
-            self.pins.append([xy[0] * w, xy[1] * w, w, 1, t])
+            self.pins.append([xy[0] * w, xy[1] * w, w, 1, t, rng])
         else:
             best[0] += xy[0] * w
             best[1] += xy[1] * w
             best[2] += w
             best[3] += 1
             best[4] = t
+            best[5] = min(best[5], rng)
 
-    def confirmed(self, min_n=2):
-        return [(p[0] / p[2], p[1] / p[2]) for p in self.pins if p[3] >= min_n]
+    def confirmed(self, min_n=2, max_range=None, since=None):
+        return [(p[0] / p[2], p[1] / p[2]) for p in self.pins if p[3] >= min_n
+                and (max_range is None or p[5] <= max_range) and (since is None or p[4] >= since)]
 
     def clear(self):
         self.pins = []
@@ -177,13 +183,13 @@ class Game:
         b = det.get("ball")
         if b is not None and self.state not in ("PUSH", "RELEASED", "BACKOFF"):
             w = 1.0 / (0.15 + b["range"]) ** 2
-            self.ball.add(stamp, to_odom(b["x"], b["y"]), w)
+            self.ball.add(stamp, to_odom(b["x"], b["y"]), w, b["range"])
         live = []
         for pdet in det.get("pins", []):
             if pdet["range"] < 2.8:
                 w = 1.0 / (0.2 + pdet["range"]) ** 2
                 q = to_odom(pdet["x"], pdet["y"])
-                self.pins.add(stamp, q, w)
+                self.pins.add(stamp, q, w, pdet["range"])
                 live.append((q, pdet["range"], pdet.get("how", "foot")))
         self.live_pins = (stamp, live)
 
@@ -200,10 +206,17 @@ class Game:
     def _pose(self):
         return self.poses[-1][1:] if self.poses else (0.0, 0.0, 0.0)
 
-    def _target_pin(self):
+    def _target_pin(self, fresh_since=None):
         pins = self.pins.confirmed()
         if len(pins) < self.p.min_pins or self.ball.n < 2:
             return None
+        near = self.pins.confirmed(max_range=1.5)
+        if len(near) >= 2:
+            pins = near
+        if fresh_since is not None:
+            fresh = self.pins.confirmed(min_n=1, max_range=1.6, since=fresh_since)
+            if len(fresh) >= 2:
+                pins = fresh
         B = self.ball.mean()
         # aim at the pin nearest the ball: the "front" of the rack as seen from the ball
         return min(pins, key=lambda q: math.dist(q, B))
@@ -212,9 +225,9 @@ class Game:
         pins = self.pins.confirmed()
         return tuple(np.mean(pins, 0)) if pins else None
 
-    def _staging_pose(self):
+    def _staging_pose(self, T=None):
         B = self.ball.mean()
-        T = self._target_pin()
+        T = T or self._target_pin()
         a = np.array(T) - np.array(B)
         a /= np.linalg.norm(a)
         n = np.array([-a[1], a[0]])
@@ -305,7 +318,7 @@ class Game:
             return v, w
 
         if st == "PLAN":
-            R, h = self._staging_pose()
+            R, h = self._staging_pose(self._target_pin(fresh_since=t - 3.0))
             self.waypoints = self._plan_path((x, y), tuple(R))
             self.goal_heading = h
             self._set("STAGE")
@@ -314,6 +327,10 @@ class Game:
         if st == "STAGE":
             if self.waypoints:
                 v, w, arrived = self._goto(self.waypoints[0], p.v_travel)
+                if t - getattr(self, "_dbg_t", -9) > 1.0:
+                    self._dbg_t = t
+                    self.log(f"[{t:7.2f}] stage: pose ({x:.3f},{y:.3f},{math.degrees(yaw):.0f}) wp {tuple(round(c, 3) for c in self.waypoints[0])} "
+                             f"n_wp {len(self.waypoints)} cmd ({v:.2f},{w:.2f}) n_poses {len(self.poses)} last_pose_t {self.poses[-1][0]:.2f}")
                 if arrived:
                     self.waypoints.pop(0)
                 return v, w
@@ -331,14 +348,16 @@ class Game:
             # look again from close by (fresh frames of ball and pins), then re-stage if far off
             if t - self.t_state < p.dwell + 0.3:
                 return 0.0, 0.0
-            R, h = self._staging_pose()
+            T = self._target_pin(fresh_since=self.t_state)
+            R, h = self._staging_pose(T)
             lat = np.dot(np.array([x, y]) - R, np.array([-math.sin(h), math.cos(h)]))
-            if abs(lat) > 0.025 and getattr(self, "_restage", 0) < 2:
+            herr = abs(wrap(h - yaw))
+            if (abs(lat) > 0.025 or herr > math.radians(6)) and getattr(self, "_restage", 0) < 2:
                 self._restage = getattr(self, "_restage", 0) + 1
                 self._set("PLAN")
                 return 0.0, 0.0
             self._restage = 0
-            self.target = self._target_pin()
+            self.target = T
             self._set("APPROACH")
             return 0.0, 0.0
 
@@ -365,15 +384,28 @@ class Game:
             dist_T = math.hypot(T[0] - Lx, T[1] - Ly)
             st_live, live = self.live_pins
             if dist_T > p.freeze_target_dist and st_live > self.last_live_used:
-                # re-aim on this frame's pins: close-range estimates beat the far-away map.
-                # Take the detected pin nearest the current target (within 12 cm).
+                # re-aim on this frame's pins (close-range estimates beat the map): the first
+                # detected pin the ball would run into, if any; else the detection nearest T
                 self.last_live_used = st_live
-                cands = [(math.dist(q, T), q) for q, rng, how in live if how == "foot" and rng < 1.2]
-                if cands:
-                    dmin, q = min(cands)
-                    if dmin < 0.12:
-                        a = 0.5
-                        T = self.target = (a * q[0] + (1 - a) * T[0], a * q[1] + (1 - a) * T[1])
+                hx0, hy0 = math.cos(yaw), math.sin(yaw)
+                on_line = []
+                for q, rng, how in live:
+                    if how != "foot" or rng > 1.3:
+                        continue
+                    al = (q[0] - Lx) * hx0 + (q[1] - Ly) * hy0
+                    la = -(q[0] - Lx) * hy0 + (q[1] - Ly) * hx0
+                    if al > 0.05 and abs(la) < p.pin_radius + p.ball_radius + 0.02:
+                        on_line.append((al, q))
+                q = None
+                if on_line:
+                    q = min(on_line)[1]
+                else:
+                    cands = [(math.dist(qq, T), qq) for qq, rng, how in live if how == "foot" and rng < 1.2]
+                    if cands and min(cands)[0] < 0.12:
+                        q = min(cands)[1]
+                if q is not None:
+                    a = 0.5
+                    T = self.target = (a * q[0] + (1 - a) * T[0], a * q[1] + (1 - a) * T[1])
             hx, hy = math.cos(yaw), math.sin(yaw)
             along = (T[0] - Lx) * hx + (T[1] - Ly) * hy
             lat = -(T[0] - Lx) * hy + (T[1] - Ly) * hx

@@ -71,7 +71,9 @@ def main():
             if kind == "odom":
                 game.on_odom(*pl)
             elif kind == "img":
-                res = vis.process(cv2.cvtColor(pl[1], cv2.COLOR_RGB2BGR))
+                bgr = cv2.cvtColor(pl[1], cv2.COLOR_RGB2BGR)
+                bgr = cv2.imdecode(cv2.imencode(".jpg", bgr, [cv2.IMWRITE_JPEG_QUALITY, 80])[1], cv2.IMREAD_COLOR)  # as over ROS
+                res = vis.process(bgr)
                 det = dict(ball=res["ball"].as_dict() if res["ball"] else None, pins=[d.as_dict() for d in res["pins"]])
                 game.on_detections(pl[0], det)
                 last_dbg = Vision.draw(res)

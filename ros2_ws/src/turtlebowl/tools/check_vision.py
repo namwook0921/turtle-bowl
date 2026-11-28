@@ -23,6 +23,7 @@ for k in range(N):
     s = SimRobot(ws, seed=k)
     for _ in range(5): s.step(10)
     img = cv2.cvtColor(s.render_camera(), cv2.COLOR_RGB2BGR)
+    img = cv2.imdecode(cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 80])[1], cv2.IMREAD_COLOR)   # as over ROS
     m = ws.mount
     v = Vision(VisionParams(cam_x=m.cam_x, cam_y=m.cam_y, cam_z=m.cam_z, cam_pitch_up_deg=m.cam_pitch_up_deg + perr,
                             cam_roll_deg=m.cam_roll_deg, ball_radius=ws.ball.radius, pin_height=ws.pins.height, pin_width=ws.pins.width,

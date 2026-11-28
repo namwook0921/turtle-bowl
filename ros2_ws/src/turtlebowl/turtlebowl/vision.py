@@ -32,7 +32,7 @@ class VisionParams:
     cam_roll_deg: float = 0.0
     # ball
     ball_radius: float = 0.0286
-    ball_hsv: list = field(default_factory=lambda: [[3, 120, 70, 22, 255, 255]])   # orange; ranges (h,s,v lo, h,s,v hi)
+    ball_hsv: list = field(default_factory=lambda: [[7, 130, 70, 22, 255, 255]])   # orange; ranges (h,s,v lo, h,s,v hi); keep clear of the red pin bands (H 0-4)
     ball_min_area: int = 20
     # pins
     pin_height: float = 0.15
@@ -125,7 +125,7 @@ class Vision:
         mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
         cnts, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
         H, W = mask.shape
-        best = None
+        cands = []
         for c in cnts:
             area = cv2.contourArea(c)
             if area < p.ball_min_area:
@@ -141,11 +141,15 @@ class Vision:
             if not trunc and fill < 0.55:
                 continue
             score = area * (1.0 if not trunc else 0.5)
-            if best is None or score > best[0]:
-                best = (score, cx, cy, r, trunc)
-        if best is None:
-            return None, mask
-        _, cx, cy, r, trunc = best
+            cands.append((score, cx, cy, r, trunc))
+        for _, cx, cy, r, trunc in sorted(cands, reverse=True):
+            det = self._ball_3d(cx, cy, r, trunc)
+            if det is not None:
+                return det, mask
+        return None, mask
+
+    def _ball_3d(self, cx, cy, r, trunc):
+        p = self.p
         d = self.ray(cx, cy)
         f = 0.5 * (self.K[0, 0] + self.K[1, 1])
         alpha = math.atan(r / f)
@@ -153,10 +157,13 @@ class Vision:
         P = self.t + D * d
         rng = math.hypot(P[0], P[1])
         if rng > p.max_range:
-            return None, mask
-        det = Detection(float(P[0]), float(P[1]), rng, math.atan2(P[1], P[0]), cx, cy, r,
+            return None
+        # a ball rests on the floor: its centre must be ~1 radius up (tolerance grows with range
+        # for tilt error). Rejects pin bands / red-orange things on the pins or the walls.
+        if abs(P[2] - p.ball_radius) > 0.02 + 0.035 * rng:
+            return None
+        return Detection(float(P[0]), float(P[1]), rng, math.atan2(P[1], P[0]), cx, cy, r,
                         dict(truncated=trunc, z=float(P[2])))
-        return det, mask
 
     # ------------------------------------------------------------------ pins
     def detect_pins(self, hsv, ball_mask):
