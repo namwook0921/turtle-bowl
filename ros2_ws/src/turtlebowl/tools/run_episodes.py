@@ -9,12 +9,15 @@ and MUJOCO_GL=osmesa on a headless machine."""
 import argparse
 import json
 import os
+import queue
 import subprocess
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
+
+DOMAINS = queue.Queue()
 
 
 def parse_seeds(s):
@@ -38,7 +41,10 @@ def run_one(args, seed, k):
            f"pins:={args.pins}", f"seed:={seed}", f"results:={res}"] + args.extra
     if k < args.video_first:
         cmd.append(f"video:={os.path.join(args.out, tag + '.mp4')}")
-    env = dict(os.environ, ROS_DOMAIN_ID=str(100 + (seed * 7 + k) % 130))
+    # a free ROS domain per running episode (episodes sharing a domain hear each other's
+    # topics); --domain-base keeps batches that run at the same time apart
+    dom = DOMAINS.get()
+    env = dict(os.environ, ROS_DOMAIN_ID=str(dom))
     t0 = time.time()
     with open(log, "w") as f:
         try:
@@ -46,6 +52,8 @@ def run_one(args, seed, k):
         except subprocess.TimeoutExpired:
             f.write("\nTIMEOUT (wall)\n")
             subprocess.run(["pkill", "-f", f"seed:={seed} "], check=False)
+        finally:
+            DOMAINS.put(dom)
     if os.path.exists(res):
         r = json.load(open(res))
     else:
@@ -101,10 +109,14 @@ def main():
     ap.add_argument("--video-first", type=int, default=0)
     ap.add_argument("--timeout", type=float, default=1800)
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--domain-base", type=int, default=100,
+                    help="ROS_DOMAIN_IDs used: [base, base+jobs). Give batches that run at the same time disjoint ranges")
     ap.add_argument("--extra", nargs="*", default=[])
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
     seeds = parse_seeds(args.seeds)
+    for d in range(args.domain_base, args.domain_base + args.jobs):
+        DOMAINS.put(d)
     print(f"{len(seeds)} episodes, mount={args.mount} ball={args.ball} pins={args.pins} extra={args.extra}", flush=True)
     with ThreadPoolExecutor(args.jobs) as ex:
         rs = list(ex.map(lambda sk: run_one(args, sk[1], sk[0]), list(enumerate(seeds))))
