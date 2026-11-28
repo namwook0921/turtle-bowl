@@ -9,7 +9,7 @@ bowling_perception:
     cam_y: 0.0
     cam_z: 0.095
     # RETUNE: run tools/calibrate_pitch.py with the ball at a measured spot
-    cam_pitch_deg: 15.0
+    cam_pitch_deg: -8.12   # positive = down; real mount is 8.12 deg UP
     # RETUNE: your ball's diameter / 2
     ball_radius: 0.05
     # RETUNE: run tools/tune_hsv.py on a saved camera frame of your ball, under lab lights.
@@ -28,7 +28,7 @@ bowling_perception:
     depth_cam_x: 0.06
     depth_cam_y: 0.0
     depth_cam_z: 0.095
-    depth_cam_pitch_deg: 15.0
+    depth_cam_pitch_deg: -8.12   # positive = down; real mount is 8.12 deg UP
     plane_threshold: 0.012  # RANSAC inlier distance (m); raise to ~0.02 on a bumpy/carpet floor
     pin_height_range: [0.12, 0.27]   # RETUNE: your pins' height (m), with a few cm margin
     pin_radius: 0.03                 # RETUNE: pin radius at the widest point

@@ -21,7 +21,7 @@ if len(sys.argv) >= 10:
 if len(sys.argv) >= 16:
     v = list(map(int, sys.argv[10:16])); p.ball_hsv_lo, p.ball_hsv_hi = tuple(v[:3]), tuple(v[3:])
 best = None
-for pitch in np.arange(0.0, 35.0, 0.1):
+for pitch in np.arange(-30.0, 35.0, 0.1):   # negative = camera tilted up
     p.cam_pitch_deg = float(pitch)
     d = Detector(p).detect(img)
     if d.ball is None:

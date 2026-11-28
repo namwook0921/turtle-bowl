@@ -32,7 +32,7 @@ class PerceptionParams:
     cam_x: float = 0.058
     cam_y: float = 0.0
     cam_z: float = 0.095
-    cam_pitch_deg: float = 15.0
+    cam_pitch_deg: float = -8.12     # positive = down; real mount is 8.12 deg up
     # ball. RETUNE ON REAL CAMERA: hue/sat/val of your ball under lab lighting.
     ball_radius: float = 0.05
     ball_hsv_lo: tuple = (100, 120, 40)    # OpenCV hue 0-180; sim ball is blue

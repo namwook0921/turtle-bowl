@@ -58,7 +58,9 @@ class RobotParams:
     # Pi camera on the front face. ASSUMPTION: position on a Burger.
     camera_mode: str = "exposed"        # exposed | cover | raised
     cover_mass: float = 0.015           # thin PETG/acrylic shell
-    cam_pitch_deg: float = 15.0         # camera tilted down. ASSUMPTION
+    # Positive = tilted DOWN. Staff-measured real mount (Lab 4): 8.12 deg UP, roll -0.17 deg
+    # (roll not modelled). The real mount can tilt further up but not down.
+    cam_pitch_deg: float = -8.12
 
     # Attachment
     attachment: str = "none"            # none | bat | pendulum
@@ -188,7 +190,7 @@ def build_xml(rp: RobotParams, sp: SceneParams, ball_xy=(0.3, 0.0),
     cam = (f'<geom name="camera" type="box" size="0.006 0.013 0.013" '
            f'pos="{cam_pos[0]} {cam_pos[1]} {cam_pos[2]:.3f}" mass="0.003" rgba="0.1 0.6 0.1 1"/>')
     # Onboard camera (Raspberry Pi Camera v2: 62.2 x 48.8 deg FOV, 640x480 used).
-    # Looks along robot +x, pitched down cam_pitch_deg. ASSUMPTION: 15 deg pitch.
+    # Looks along robot +x, pitched down cam_pitch_deg (negative = up; real robot -8.12).
     th = math.radians(rp.cam_pitch_deg)
     cam += (f'<camera name="robot_cam" pos="{cam_pos[0]+0.0065:.4f} 0 {cam_pos[2]:.4f}" fovy="48.8" '
             f'xyaxes="0 -1 0 {math.sin(th):.5f} 0 {math.cos(th):.5f}"/>')
