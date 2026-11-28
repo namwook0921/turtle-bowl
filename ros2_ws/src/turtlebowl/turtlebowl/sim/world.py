@@ -56,7 +56,7 @@ BALLS = {
 @dataclass(frozen=True)
 class PinSpec:
     name: str
-    kind: str                    # toy | tube
+    kind: str                    # toy | tube | marker
     height: float
     width: float                 # widest diameter (what the camera sees)
     mass: float
@@ -86,6 +86,12 @@ PINS = {
     # DIY: a sheet of printer paper rolled into a 2.5 cm x 15 cm tube (~3 g).
     "paper15": PinSpec("paper15", "tube", 0.15, 0.025, 0.003, (0.97, 0.97, 0.97, 1.0), 0.08,
                        "rolled-paper tube 15 x 2.5 cm, ~3 g, red tape band", band_z=0.11, band_h=0.012),
+    # Dry-erase marker standing on its flat butt end, cap up (Expo-style chisel marker,
+    # ~13 cm x 1.7 cm barrel, ~12 g; reseller listings, UNMEASURED). Red markers: the red
+    # cap is the band the camera looks for, so no tape needed.
+    "marker": PinSpec("marker", "marker", 0.130, 0.017, 0.012, (0.86, 0.87, 0.88, 1.0), 0.08,
+                      "dry-erase marker, cap up, 13 x 1.7 cm, ~12 g", friction=0.5,
+                      band_z=0.1075, band_h=0.045),
 }
 
 
@@ -222,6 +228,15 @@ def carpet_texture(seed: int, path: str, px_per_tile=256, tiles=4):
 
 # ----------------------------------------------------------------------------- MJCF
 def _pin_xml(name, x, y, p: PinSpec):
+    if p.kind == "marker":
+        r, H = p.width / 2, p.height
+        zc = p.band_z - p.band_h / 2              # where the cap starts
+        c = p.band_rgba
+        return (f'<body name="{name}" pos="{x:.4f} {y:.4f} 0.0005"><freejoint/>'
+                f'<geom class="pin" type="cylinder" size="{r:.4f} {zc/2:.4f}" pos="0 0 {zc/2:.4f}" '
+                f'mass="{p.mass*0.75:.5f}" friction="{p.friction} 0.005 0.0001"/>'
+                f'<geom class="pin" type="cylinder" size="{r+0.0006:.4f} {(H-zc)/2:.4f}" pos="0 0 {(zc+H)/2:.4f}" '
+                f'mass="{p.mass*0.25:.5f}" rgba="{c[0]} {c[1]} {c[2]} 1"/></body>')
     if p.kind == "tube":
         r = p.width / 2
         band = (f'<geom type="cylinder" size="{r+0.0003:.4f} {p.band_h/2:.4f}" pos="0 0 {p.band_z - p.height/2:.4f}" '

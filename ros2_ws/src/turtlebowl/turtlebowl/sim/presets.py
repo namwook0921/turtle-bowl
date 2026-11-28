@@ -5,21 +5,27 @@ in sim they are derived from the world so that sim and nodes agree, optionally w
 deliberate errors (see `node_params(..., errors=...)`)."""
 from __future__ import annotations
 
+from dataclasses import replace
+
 import numpy as np
 
 from .world import WorldSpec, MOUNTS, BALLS, PINS, sample_layout, u_geometry
 
 
-def world(mount="side_u", ball="billiard", pins="toy15", seed=0, crr=-1.0):
+def world(mount="side_u", ball="billiard", pins="toy15", seed=0, crr=-1.0, spacing=-1.0):
+    """spacing: rack centre-to-centre distance in m (<= 0: the pin type's default)."""
     rng = np.random.default_rng(seed)
     b = BALLS[ball]
-    return WorldSpec(ball=b, pins=PINS[pins], mount=MOUNTS[mount], layout=sample_layout(rng),
+    pn = PINS[pins] if spacing <= 0 else replace(PINS[pins], spacing=float(spacing))
+    return WorldSpec(ball=b, pins=pn, mount=MOUNTS[mount], layout=sample_layout(rng),
                      crr=float(crr) if crr > 0 else float(rng.uniform(*b.crr_range)),
                      carpet_seed=int(seed % 8), light_gain=float(rng.uniform(0.8, 1.25)))
 
 
 def band_width(pn):
-    return 2 * (0.0097 * pn.height / 0.15 if pn.kind == "toy" else pn.width / 2 + 0.0003)
+    if pn.kind == "toy":
+        return 2 * 0.0097 * pn.height / 0.15
+    return 2 * (pn.width / 2 + (0.0006 if pn.kind == "marker" else 0.0003))
 
 
 def node_params(ws: WorldSpec, errors: dict | None = None):

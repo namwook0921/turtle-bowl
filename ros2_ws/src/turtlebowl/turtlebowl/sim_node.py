@@ -59,7 +59,7 @@ class SimNode(Node):
         P = lambda n, d: self.declare_parameter(n, d).value
         self.seed = P("seed", 0)
         ws = presets.world(P("mount", "side_u"), P("ball", "billiard"), P("pins", "toy15"), self.seed,
-                           crr=P("crr", -1.0))
+                           crr=P("crr", -1.0), spacing=P("pin_spacing", -1.0))
         self.ws = ws
         self.cam_ns = P("camera_ns", "").rstrip("/")
         self.fps = P("camera_fps", ws.camera.fps)

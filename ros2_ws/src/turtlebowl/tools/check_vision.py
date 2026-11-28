@@ -11,6 +11,8 @@ mount = sys.argv[1] if len(sys.argv) > 1 else "side_u"
 N = int(sys.argv[2]) if len(sys.argv) > 2 else 40
 perr = float(sys.argv[3]) if len(sys.argv) > 3 else 0.0
 zerr = float(os.environ.get('ZERR', '0'))
+pin_name = os.environ.get('PINS', 'toy15')
+from turtlebowl.sim.presets import band_width
 out = sys.argv[4] if len(sys.argv) > 4 else None
 rng = np.random.default_rng(3)
 eb, ep, nb, npn, fb, fp_, tb, tp = [], [], 0, 0, 0, 0, 0, 0
@@ -20,7 +22,7 @@ for k in range(N):
     tgt = [lay.ball_xy, lay.head_xy, None][k % 3]
     yaw = math.atan2(tgt[1] - lay.robot_xy[1], tgt[0] - lay.robot_xy[0]) + rng.uniform(-0.35, 0.35) if tgt else rng.uniform(-math.pi, math.pi)
     lay.robot_yaw = yaw
-    ws = WorldSpec(mount=MOUNTS[mount], layout=lay, carpet_seed=k % 6, light_gain=rng.uniform(0.75, 1.3))
+    ws = WorldSpec(mount=MOUNTS[mount], pins=PINS[pin_name], layout=lay, carpet_seed=k % 6, light_gain=rng.uniform(0.75, 1.3))
     s = SimRobot(ws, seed=k)
     for _ in range(5): s.step(10)
     img = cv2.cvtColor(s.render_camera(), cv2.COLOR_RGB2BGR)
@@ -28,7 +30,7 @@ for k in range(N):
     m = ws.mount
     v = Vision(VisionParams(cam_x=m.cam_x, cam_y=m.cam_y, cam_z=m.cam_z + zerr, cam_pitch_up_deg=m.cam_pitch_up_deg + perr,
                             cam_roll_deg=m.cam_roll_deg, ball_radius=ws.ball.radius, pin_height=ws.pins.height, pin_width=ws.pins.width,
-                            band_z=ws.pins.band_z, band_width=2 * (0.0097 if ws.pins.kind == 'toy' else ws.pins.width / 2 + 0.0003)))
+                            band_z=ws.pins.band_z, band_width=band_width(ws.pins)))
     cs = ws.camera
     v.set_camera(cs.K(), cs.dist, cs.width, cs.height)
     res = v.process(img)
