@@ -1,0 +1,2402 @@
+{
+ "coast": 0.002565720878639155,
+ "pins": {
+  "marker": {
+   "height": 0.13,
+   "width": 0.017,
+   "mass": 0.012,
+   "note": "dry-erase marker, cap up, 13 x 1.7 cm, ~12 g"
+  }
+ },
+ "settings": [
+  {
+   "pins": "marker",
+   "spacing": 0.025,
+   "stop": 0.005,
+   "runs": [
+    {
+     "pins": "marker",
+     "spacing": 0.025,
+     "stop": 0.005,
+     "dy": -0.015,
+     "crr": 0.035,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.0030559953824298436,
+     "v_release": 0.22338246418504426,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.025,
+     "stop": 0.005,
+     "dy": -0.015,
+     "crr": 0.05,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.0035511458994879064,
+     "v_release": 0.22046014379529927,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.025,
+     "stop": 0.005,
+     "dy": -0.015,
+     "crr": 0.065,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.0042227092633942975,
+     "v_release": 0.20696574513553911,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.025,
+     "stop": 0.005,
+     "dy": 0.0,
+     "crr": 0.035,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.0030502524698265976,
+     "v_release": 0.2233815544740533,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.025,
+     "stop": 0.005,
+     "dy": 0.0,
+     "crr": 0.05,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.0035429467505614376,
+     "v_release": 0.22046038085960953,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.025,
+     "stop": 0.005,
+     "dy": 0.0,
+     "crr": 0.065,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.004233967505311131,
+     "v_release": 0.2066968409029744,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.025,
+     "stop": 0.005,
+     "dy": 0.015,
+     "crr": 0.035,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.003050252469823711,
+     "v_release": 0.22338155447617683,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.025,
+     "stop": 0.005,
+     "dy": 0.015,
+     "crr": 0.05,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.0035324922374465606,
+     "v_release": 0.22046038000097398,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.025,
+     "stop": 0.005,
+     "dy": 0.015,
+     "crr": 0.065,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.004240956460798362,
+     "v_release": 0.20696590052349828,
+     "touch": false
+    }
+   ],
+   "video": {
+    "pins": "marker",
+    "spacing": 0.025,
+    "stop": 0.005,
+    "dy": 0.0,
+    "crr": 0.05,
+    "down": 0,
+    "which": [],
+    "stop_true": 0.0035683748478639865,
+    "v_release": 0.19815335527614106,
+    "touch": false
+   },
+   "mean": 0.0,
+   "stop_true": 0.0035429467505614376,
+   "touch": 0
+  },
+  {
+   "pins": "marker",
+   "spacing": 0.025,
+   "stop": 0.015,
+   "runs": [
+    {
+     "pins": "marker",
+     "spacing": 0.025,
+     "stop": 0.015,
+     "dy": -0.015,
+     "crr": 0.035,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.013541600893738681,
+     "v_release": 0.2066686695780943,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.025,
+     "stop": 0.015,
+     "dy": -0.015,
+     "crr": 0.05,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.014119159687274285,
+     "v_release": 0.20068654563314234,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.025,
+     "stop": 0.015,
+     "dy": -0.015,
+     "crr": 0.065,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.014913039678784323,
+     "v_release": 0.2517062907416971,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.025,
+     "stop": 0.015,
+     "dy": 0.0,
+     "crr": 0.035,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.013541612633364841,
+     "v_release": 0.20666882914929002,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.025,
+     "stop": 0.015,
+     "dy": 0.0,
+     "crr": 0.05,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.014119159513375945,
+     "v_release": 0.200686496523776,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.025,
+     "stop": 0.015,
+     "dy": 0.0,
+     "crr": 0.065,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.014880277286969834,
+     "v_release": 0.2501172800242939,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.025,
+     "stop": 0.015,
+     "dy": 0.015,
+     "crr": 0.035,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.013541612633362954,
+     "v_release": 0.20666882914892262,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.025,
+     "stop": 0.015,
+     "dy": 0.015,
+     "crr": 0.05,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.014119159514005553,
+     "v_release": 0.20068649670163602,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.025,
+     "stop": 0.015,
+     "dy": 0.015,
+     "crr": 0.065,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.014914780004827821,
+     "v_release": 0.25170653853686814,
+     "touch": false
+    }
+   ],
+   "video": {
+    "pins": "marker",
+    "spacing": 0.025,
+    "stop": 0.015,
+    "dy": 0.0,
+    "crr": 0.05,
+    "down": 0,
+    "which": [],
+    "stop_true": 0.0142877624060459,
+    "v_release": 0.22454694947804088,
+    "touch": false
+   },
+   "mean": 0.0,
+   "stop_true": 0.014119159514005553,
+   "touch": 0
+  },
+  {
+   "pins": "marker",
+   "spacing": 0.025,
+   "stop": 0.025,
+   "runs": [
+    {
+     "pins": "marker",
+     "spacing": 0.025,
+     "stop": 0.025,
+     "dy": -0.015,
+     "crr": 0.035,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.024362035679014626,
+     "v_release": 0.22276435378777082,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.025,
+     "stop": 0.025,
+     "dy": -0.015,
+     "crr": 0.05,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.024802872080793237,
+     "v_release": 0.21824657483498222,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.025,
+     "stop": 0.025,
+     "dy": -0.015,
+     "crr": 0.065,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.023340137697544616,
+     "v_release": 0.20920891642494013,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.025,
+     "stop": 0.025,
+     "dy": 0.0,
+     "crr": 0.035,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.024362036214227722,
+     "v_release": 0.2227645293755624,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.025,
+     "stop": 0.025,
+     "dy": 0.0,
+     "crr": 0.05,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.024802871930219794,
+     "v_release": 0.21824652384947887,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.025,
+     "stop": 0.025,
+     "dy": 0.0,
+     "crr": 0.065,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.0233402435114759,
+     "v_release": 0.2092401557630172,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.025,
+     "stop": 0.025,
+     "dy": 0.015,
+     "crr": 0.035,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.024362036214216842,
+     "v_release": 0.22276452937515726,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.025,
+     "stop": 0.025,
+     "dy": 0.015,
+     "crr": 0.05,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.024802871930771686,
+     "v_release": 0.21824652403413372,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.025,
+     "stop": 0.025,
+     "dy": 0.015,
+     "crr": 0.065,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.023340137555463603,
+     "v_release": 0.20920887321574638,
+     "touch": false
+    }
+   ],
+   "video": {
+    "pins": "marker",
+    "spacing": 0.025,
+    "stop": 0.025,
+    "dy": 0.0,
+    "crr": 0.05,
+    "down": 0,
+    "which": [],
+    "stop_true": 0.02489466513881744,
+    "v_release": 0.210372220116988,
+    "touch": false
+   },
+   "mean": 0.0,
+   "stop_true": 0.024362036214216842,
+   "touch": 0
+  },
+  {
+   "pins": "marker",
+   "spacing": 0.025,
+   "stop": 0.04,
+   "runs": [
+    {
+     "pins": "marker",
+     "spacing": 0.025,
+     "stop": 0.04,
+     "dy": -0.015,
+     "crr": 0.035,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.03916240068432164,
+     "v_release": 0.2075623602633435,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.025,
+     "stop": 0.04,
+     "dy": -0.015,
+     "crr": 0.05,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.03968908011800831,
+     "v_release": 0.2095600119309252,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.025,
+     "stop": 0.04,
+     "dy": -0.015,
+     "crr": 0.065,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.038212165079573146,
+     "v_release": 0.2085296021181765,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.025,
+     "stop": 0.04,
+     "dy": 0.0,
+     "crr": 0.035,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.039162400617338666,
+     "v_release": 0.2075623411959978,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.025,
+     "stop": 0.04,
+     "dy": 0.0,
+     "crr": 0.05,
+     "down": 3,
+     "which": [
+      0,
+      1,
+      2
+     ],
+     "stop_true": 0.039689080141504074,
+     "v_release": 0.2095600181829608,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.025,
+     "stop": 0.04,
+     "dy": 0.0,
+     "crr": 0.065,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.03821214536971773,
+     "v_release": 0.20852402336432457,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.025,
+     "stop": 0.04,
+     "dy": 0.015,
+     "crr": 0.035,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.03916240061733911,
+     "v_release": 0.20756234119604508,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.025,
+     "stop": 0.04,
+     "dy": 0.015,
+     "crr": 0.05,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.03968908014140937,
+     "v_release": 0.2095600181603143,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.025,
+     "stop": 0.04,
+     "dy": 0.015,
+     "crr": 0.065,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.03821216510684178,
+     "v_release": 0.2085296098350137,
+     "touch": false
+    }
+   ],
+   "video": {
+    "pins": "marker",
+    "spacing": 0.025,
+    "stop": 0.04,
+    "dy": 0.0,
+    "crr": 0.05,
+    "down": 0,
+    "which": [],
+    "stop_true": 0.03975694170968247,
+    "v_release": 0.2041647962380288,
+    "touch": false
+   },
+   "mean": 0.3333333333333333,
+   "stop_true": 0.03916240061733911,
+   "touch": 0
+  },
+  {
+   "pins": "marker",
+   "spacing": 0.03,
+   "stop": 0.005,
+   "runs": [
+    {
+     "pins": "marker",
+     "spacing": 0.03,
+     "stop": 0.005,
+     "dy": -0.015,
+     "crr": 0.035,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.003057329960233779,
+     "v_release": 0.22338246418504426,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.03,
+     "stop": 0.005,
+     "dy": -0.015,
+     "crr": 0.05,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.00355371011930683,
+     "v_release": 0.22046014379529927,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.03,
+     "stop": 0.005,
+     "dy": -0.015,
+     "crr": 0.065,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.004221160075183583,
+     "v_release": 0.20696574513553911,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.03,
+     "stop": 0.005,
+     "dy": 0.0,
+     "crr": 0.035,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.0030502524698265976,
+     "v_release": 0.2233815544740533,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.03,
+     "stop": 0.005,
+     "dy": 0.0,
+     "crr": 0.05,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.0035429467505614376,
+     "v_release": 0.22046038085960953,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.03,
+     "stop": 0.005,
+     "dy": 0.0,
+     "crr": 0.065,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.004234843296300861,
+     "v_release": 0.2066968409029744,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.03,
+     "stop": 0.005,
+     "dy": 0.015,
+     "crr": 0.035,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.003050252469823711,
+     "v_release": 0.22338155447617683,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.03,
+     "stop": 0.005,
+     "dy": 0.015,
+     "crr": 0.05,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.0035324922374465606,
+     "v_release": 0.22046038000097398,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.03,
+     "stop": 0.005,
+     "dy": 0.015,
+     "crr": 0.065,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.004240956460798362,
+     "v_release": 0.20696590052349828,
+     "touch": false
+    }
+   ],
+   "video": {
+    "pins": "marker",
+    "spacing": 0.03,
+    "stop": 0.005,
+    "dy": 0.0,
+    "crr": 0.05,
+    "down": 0,
+    "which": [],
+    "stop_true": 0.0035683748478639865,
+    "v_release": 0.19815335527614106,
+    "touch": false
+   },
+   "mean": 0.0,
+   "stop_true": 0.0035429467505614376,
+   "touch": 0
+  },
+  {
+   "pins": "marker",
+   "spacing": 0.03,
+   "stop": 0.015,
+   "runs": [
+    {
+     "pins": "marker",
+     "spacing": 0.03,
+     "stop": 0.015,
+     "dy": -0.015,
+     "crr": 0.035,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.013541600893738681,
+     "v_release": 0.2066686695780943,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.03,
+     "stop": 0.015,
+     "dy": -0.015,
+     "crr": 0.05,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.014119159687274285,
+     "v_release": 0.20068654563314234,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.03,
+     "stop": 0.015,
+     "dy": -0.015,
+     "crr": 0.065,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.014913039678784323,
+     "v_release": 0.2517062907416971,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.03,
+     "stop": 0.015,
+     "dy": 0.0,
+     "crr": 0.035,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.013541612633364841,
+     "v_release": 0.20666882914929002,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.03,
+     "stop": 0.015,
+     "dy": 0.0,
+     "crr": 0.05,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.014119159513375945,
+     "v_release": 0.200686496523776,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.03,
+     "stop": 0.015,
+     "dy": 0.0,
+     "crr": 0.065,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.014879828267504114,
+     "v_release": 0.2501172800242939,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.03,
+     "stop": 0.015,
+     "dy": 0.015,
+     "crr": 0.035,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.013541612633362954,
+     "v_release": 0.20666882914892262,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.03,
+     "stop": 0.015,
+     "dy": 0.015,
+     "crr": 0.05,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.014119159514005553,
+     "v_release": 0.20068649670163602,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.03,
+     "stop": 0.015,
+     "dy": 0.015,
+     "crr": 0.065,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.014914780004827821,
+     "v_release": 0.25170653853686814,
+     "touch": false
+    }
+   ],
+   "video": {
+    "pins": "marker",
+    "spacing": 0.03,
+    "stop": 0.015,
+    "dy": 0.0,
+    "crr": 0.05,
+    "down": 0,
+    "which": [],
+    "stop_true": 0.0142877624060459,
+    "v_release": 0.22454694947804088,
+    "touch": false
+   },
+   "mean": 0.0,
+   "stop_true": 0.014119159514005553,
+   "touch": 0
+  },
+  {
+   "pins": "marker",
+   "spacing": 0.03,
+   "stop": 0.025,
+   "runs": [
+    {
+     "pins": "marker",
+     "spacing": 0.03,
+     "stop": 0.025,
+     "dy": -0.015,
+     "crr": 0.035,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.024362035679014626,
+     "v_release": 0.22276435378777082,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.03,
+     "stop": 0.025,
+     "dy": -0.015,
+     "crr": 0.05,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.024802872080793237,
+     "v_release": 0.21824657483498222,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.03,
+     "stop": 0.025,
+     "dy": -0.015,
+     "crr": 0.065,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.023340137697544616,
+     "v_release": 0.20920891642494013,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.03,
+     "stop": 0.025,
+     "dy": 0.0,
+     "crr": 0.035,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.024362036214227722,
+     "v_release": 0.2227645293755624,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.03,
+     "stop": 0.025,
+     "dy": 0.0,
+     "crr": 0.05,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.024802871930219794,
+     "v_release": 0.21824652384947887,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.03,
+     "stop": 0.025,
+     "dy": 0.0,
+     "crr": 0.065,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.0233402435114759,
+     "v_release": 0.2092401557630172,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.03,
+     "stop": 0.025,
+     "dy": 0.015,
+     "crr": 0.035,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.024362036214216842,
+     "v_release": 0.22276452937515726,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.03,
+     "stop": 0.025,
+     "dy": 0.015,
+     "crr": 0.05,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.024802871930771686,
+     "v_release": 0.21824652403413372,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.03,
+     "stop": 0.025,
+     "dy": 0.015,
+     "crr": 0.065,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.023340137555463603,
+     "v_release": 0.20920887321574638,
+     "touch": false
+    }
+   ],
+   "video": {
+    "pins": "marker",
+    "spacing": 0.03,
+    "stop": 0.025,
+    "dy": 0.0,
+    "crr": 0.05,
+    "down": 0,
+    "which": [],
+    "stop_true": 0.02489466513881744,
+    "v_release": 0.210372220116988,
+    "touch": false
+   },
+   "mean": 0.0,
+   "stop_true": 0.024362036214216842,
+   "touch": 0
+  },
+  {
+   "pins": "marker",
+   "spacing": 0.03,
+   "stop": 0.04,
+   "runs": [
+    {
+     "pins": "marker",
+     "spacing": 0.03,
+     "stop": 0.04,
+     "dy": -0.015,
+     "crr": 0.035,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.03916240068432164,
+     "v_release": 0.2075623602633435,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.03,
+     "stop": 0.04,
+     "dy": -0.015,
+     "crr": 0.05,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.03968908011800831,
+     "v_release": 0.2095600119309252,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.03,
+     "stop": 0.04,
+     "dy": -0.015,
+     "crr": 0.065,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.038212165079573146,
+     "v_release": 0.2085296021181765,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.03,
+     "stop": 0.04,
+     "dy": 0.0,
+     "crr": 0.035,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.039162400617338666,
+     "v_release": 0.2075623411959978,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.03,
+     "stop": 0.04,
+     "dy": 0.0,
+     "crr": 0.05,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.03968908014150452,
+     "v_release": 0.2095600181829608,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.03,
+     "stop": 0.04,
+     "dy": 0.0,
+     "crr": 0.065,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.03821214536971773,
+     "v_release": 0.20852402336432457,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.03,
+     "stop": 0.04,
+     "dy": 0.015,
+     "crr": 0.035,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.03916240061733911,
+     "v_release": 0.20756234119604508,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.03,
+     "stop": 0.04,
+     "dy": 0.015,
+     "crr": 0.05,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.03968908014140937,
+     "v_release": 0.2095600181603143,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.03,
+     "stop": 0.04,
+     "dy": 0.015,
+     "crr": 0.065,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.03821216510684178,
+     "v_release": 0.2085296098350137,
+     "touch": false
+    }
+   ],
+   "video": {
+    "pins": "marker",
+    "spacing": 0.03,
+    "stop": 0.04,
+    "dy": 0.0,
+    "crr": 0.05,
+    "down": 0,
+    "which": [],
+    "stop_true": 0.03975694170968247,
+    "v_release": 0.2041647962380288,
+    "touch": false
+   },
+   "mean": 0.0,
+   "stop_true": 0.03916240061733911,
+   "touch": 0
+  },
+  {
+   "pins": "marker",
+   "spacing": 0.035,
+   "stop": 0.005,
+   "runs": [
+    {
+     "pins": "marker",
+     "spacing": 0.035,
+     "stop": 0.005,
+     "dy": -0.015,
+     "crr": 0.035,
+     "down": 5,
+     "which": [
+      0,
+      2,
+      5,
+      8,
+      9
+     ],
+     "stop_true": 0.0030509189835629114,
+     "v_release": 0.22338246418504426,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.035,
+     "stop": 0.005,
+     "dy": -0.015,
+     "crr": 0.05,
+     "down": 5,
+     "which": [
+      0,
+      2,
+      5,
+      8,
+      9
+     ],
+     "stop_true": 0.0035539686320585906,
+     "v_release": 0.22046014379529927,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.035,
+     "stop": 0.005,
+     "dy": -0.015,
+     "crr": 0.065,
+     "down": 6,
+     "which": [
+      0,
+      2,
+      4,
+      5,
+      8,
+      9
+     ],
+     "stop_true": 0.004221265081735925,
+     "v_release": 0.20696574513553911,
+     "touch": true
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.035,
+     "stop": 0.005,
+     "dy": 0.0,
+     "crr": 0.035,
+     "down": 2,
+     "which": [
+      0,
+      4
+     ],
+     "stop_true": 0.0030502524697922917,
+     "v_release": 0.2233815544740533,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.035,
+     "stop": 0.005,
+     "dy": 0.0,
+     "crr": 0.05,
+     "down": 2,
+     "which": [
+      0,
+      4
+     ],
+     "stop_true": 0.0035429467505614376,
+     "v_release": 0.22046038085960953,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.035,
+     "stop": 0.005,
+     "dy": 0.0,
+     "crr": 0.065,
+     "down": 2,
+     "which": [
+      0,
+      4
+     ],
+     "stop_true": 0.004233787400307887,
+     "v_release": 0.2066968409029744,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.035,
+     "stop": 0.005,
+     "dy": 0.015,
+     "crr": 0.035,
+     "down": 6,
+     "which": [
+      0,
+      1,
+      3,
+      4,
+      6,
+      7
+     ],
+     "stop_true": 0.003050252469823933,
+     "v_release": 0.22338155447617683,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.035,
+     "stop": 0.005,
+     "dy": 0.015,
+     "crr": 0.05,
+     "down": 6,
+     "which": [
+      0,
+      1,
+      3,
+      4,
+      6,
+      7
+     ],
+     "stop_true": 0.003532492237443785,
+     "v_release": 0.22046038000097398,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.035,
+     "stop": 0.005,
+     "dy": 0.015,
+     "crr": 0.065,
+     "down": 5,
+     "which": [
+      0,
+      1,
+      4,
+      7,
+      8
+     ],
+     "stop_true": 0.00424095646079603,
+     "v_release": 0.20696590052349828,
+     "touch": false
+    }
+   ],
+   "video": {
+    "pins": "marker",
+    "spacing": 0.035,
+    "stop": 0.005,
+    "dy": 0.0,
+    "crr": 0.05,
+    "down": 2,
+    "which": [
+     0,
+     4
+    ],
+    "stop_true": 0.0035683748478639865,
+    "v_release": 0.19815335527614106,
+    "touch": false
+   },
+   "mean": 4.333333333333333,
+   "stop_true": 0.0035429467505614376,
+   "touch": 1
+  },
+  {
+   "pins": "marker",
+   "spacing": 0.035,
+   "stop": 0.015,
+   "runs": [
+    {
+     "pins": "marker",
+     "spacing": 0.035,
+     "stop": 0.015,
+     "dy": -0.015,
+     "crr": 0.035,
+     "down": 5,
+     "which": [
+      0,
+      2,
+      5,
+      8,
+      9
+     ],
+     "stop_true": 0.013541600893738903,
+     "v_release": 0.2066686695780943,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.035,
+     "stop": 0.015,
+     "dy": -0.015,
+     "crr": 0.05,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.014119159687274285,
+     "v_release": 0.20068654563314234,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.035,
+     "stop": 0.015,
+     "dy": -0.015,
+     "crr": 0.065,
+     "down": 5,
+     "which": [
+      0,
+      2,
+      5,
+      8,
+      9
+     ],
+     "stop_true": 0.01491303967878399,
+     "v_release": 0.2517062907416971,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.035,
+     "stop": 0.015,
+     "dy": 0.0,
+     "crr": 0.035,
+     "down": 3,
+     "which": [
+      0,
+      4,
+      7
+     ],
+     "stop_true": 0.013541612633365174,
+     "v_release": 0.20666882914929002,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.035,
+     "stop": 0.015,
+     "dy": 0.0,
+     "crr": 0.05,
+     "down": 2,
+     "which": [
+      0,
+      4
+     ],
+     "stop_true": 0.014119159513375945,
+     "v_release": 0.200686496523776,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.035,
+     "stop": 0.015,
+     "dy": 0.0,
+     "crr": 0.065,
+     "down": 2,
+     "which": [
+      0,
+      4
+     ],
+     "stop_true": 0.014879828267504891,
+     "v_release": 0.2501172800242939,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.035,
+     "stop": 0.015,
+     "dy": 0.015,
+     "crr": 0.035,
+     "down": 3,
+     "which": [
+      0,
+      1,
+      4
+     ],
+     "stop_true": 0.013541612633362954,
+     "v_release": 0.20666882914892262,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.035,
+     "stop": 0.015,
+     "dy": 0.015,
+     "crr": 0.05,
+     "down": 3,
+     "which": [
+      0,
+      4,
+      8
+     ],
+     "stop_true": 0.014119159514005553,
+     "v_release": 0.20068649670163602,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.035,
+     "stop": 0.015,
+     "dy": 0.015,
+     "crr": 0.065,
+     "down": 5,
+     "which": [
+      0,
+      1,
+      4,
+      7,
+      8
+     ],
+     "stop_true": 0.014914780004828376,
+     "v_release": 0.25170653853686814,
+     "touch": false
+    }
+   ],
+   "video": {
+    "pins": "marker",
+    "spacing": 0.035,
+    "stop": 0.015,
+    "dy": 0.0,
+    "crr": 0.05,
+    "down": 3,
+    "which": [
+     0,
+     4,
+     8
+    ],
+    "stop_true": 0.014287762406046567,
+    "v_release": 0.22454694947804088,
+    "touch": false
+   },
+   "mean": 3.111111111111111,
+   "stop_true": 0.014119159514005553,
+   "touch": 0
+  },
+  {
+   "pins": "marker",
+   "spacing": 0.035,
+   "stop": 0.025,
+   "runs": [
+    {
+     "pins": "marker",
+     "spacing": 0.035,
+     "stop": 0.025,
+     "dy": -0.015,
+     "crr": 0.035,
+     "down": 5,
+     "which": [
+      0,
+      2,
+      5,
+      8,
+      9
+     ],
+     "stop_true": 0.024362035679014515,
+     "v_release": 0.22276435378777082,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.035,
+     "stop": 0.025,
+     "dy": -0.015,
+     "crr": 0.05,
+     "down": 5,
+     "which": [
+      0,
+      2,
+      4,
+      7,
+      8
+     ],
+     "stop_true": 0.024802872080792016,
+     "v_release": 0.21824657483498222,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.035,
+     "stop": 0.025,
+     "dy": -0.015,
+     "crr": 0.065,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.023340137697544616,
+     "v_release": 0.20920891642494013,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.035,
+     "stop": 0.025,
+     "dy": 0.0,
+     "crr": 0.035,
+     "down": 2,
+     "which": [
+      0,
+      4
+     ],
+     "stop_true": 0.024362036214227945,
+     "v_release": 0.2227645293755624,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.035,
+     "stop": 0.025,
+     "dy": 0.0,
+     "crr": 0.05,
+     "down": 2,
+     "which": [
+      0,
+      4
+     ],
+     "stop_true": 0.024802871930219794,
+     "v_release": 0.21824652384947887,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.035,
+     "stop": 0.025,
+     "dy": 0.0,
+     "crr": 0.065,
+     "down": 2,
+     "which": [
+      0,
+      4
+     ],
+     "stop_true": 0.023340243511474568,
+     "v_release": 0.2092401557630172,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.035,
+     "stop": 0.025,
+     "dy": 0.015,
+     "crr": 0.035,
+     "down": 5,
+     "which": [
+      0,
+      1,
+      4,
+      7,
+      8
+     ],
+     "stop_true": 0.024362036214216842,
+     "v_release": 0.22276452937515726,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.035,
+     "stop": 0.025,
+     "dy": 0.015,
+     "crr": 0.05,
+     "down": 4,
+     "which": [
+      0,
+      1,
+      4,
+      7
+     ],
+     "stop_true": 0.024802871930771686,
+     "v_release": 0.21824652403413372,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.035,
+     "stop": 0.025,
+     "dy": 0.015,
+     "crr": 0.065,
+     "down": 2,
+     "which": [
+      0,
+      4
+     ],
+     "stop_true": 0.023340137555463047,
+     "v_release": 0.20920887321574638,
+     "touch": false
+    }
+   ],
+   "video": {
+    "pins": "marker",
+    "spacing": 0.035,
+    "stop": 0.025,
+    "dy": 0.0,
+    "crr": 0.05,
+    "down": 3,
+    "which": [
+     0,
+     4,
+     8
+    ],
+    "stop_true": 0.02489466513881744,
+    "v_release": 0.210372220116988,
+    "touch": false
+   },
+   "mean": 3.0,
+   "stop_true": 0.024362036214216842,
+   "touch": 0
+  },
+  {
+   "pins": "marker",
+   "spacing": 0.035,
+   "stop": 0.04,
+   "runs": [
+    {
+     "pins": "marker",
+     "spacing": 0.035,
+     "stop": 0.04,
+     "dy": -0.015,
+     "crr": 0.035,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.03916240068432164,
+     "v_release": 0.2075623602633435,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.035,
+     "stop": 0.04,
+     "dy": -0.015,
+     "crr": 0.05,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.03968908011800831,
+     "v_release": 0.2095600119309252,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.035,
+     "stop": 0.04,
+     "dy": -0.015,
+     "crr": 0.065,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.038212165079573146,
+     "v_release": 0.2085296021181765,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.035,
+     "stop": 0.04,
+     "dy": 0.0,
+     "crr": 0.035,
+     "down": 2,
+     "which": [
+      0,
+      4
+     ],
+     "stop_true": 0.039162400617338666,
+     "v_release": 0.2075623411959978,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.035,
+     "stop": 0.04,
+     "dy": 0.0,
+     "crr": 0.05,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.03968908014150452,
+     "v_release": 0.2095600181829608,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.035,
+     "stop": 0.04,
+     "dy": 0.0,
+     "crr": 0.065,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.03821214536971773,
+     "v_release": 0.20852402336432457,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.035,
+     "stop": 0.04,
+     "dy": 0.015,
+     "crr": 0.035,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.03916240061733911,
+     "v_release": 0.20756234119604508,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.035,
+     "stop": 0.04,
+     "dy": 0.015,
+     "crr": 0.05,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.03968908014140937,
+     "v_release": 0.2095600181603143,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.035,
+     "stop": 0.04,
+     "dy": 0.015,
+     "crr": 0.065,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.03821216510684178,
+     "v_release": 0.2085296098350137,
+     "touch": false
+    }
+   ],
+   "video": {
+    "pins": "marker",
+    "spacing": 0.035,
+    "stop": 0.04,
+    "dy": 0.0,
+    "crr": 0.05,
+    "down": 0,
+    "which": [],
+    "stop_true": 0.03975694170968247,
+    "v_release": 0.2041647962380288,
+    "touch": false
+   },
+   "mean": 0.2222222222222222,
+   "stop_true": 0.03916240061733911,
+   "touch": 0
+  },
+  {
+   "pins": "marker",
+   "spacing": 0.04,
+   "stop": 0.005,
+   "runs": [
+    {
+     "pins": "marker",
+     "spacing": 0.04,
+     "stop": 0.005,
+     "dy": -0.015,
+     "crr": 0.035,
+     "down": 7,
+     "which": [
+      0,
+      1,
+      2,
+      5,
+      7,
+      8,
+      9
+     ],
+     "stop_true": 0.003050254813814046,
+     "v_release": 0.22338246418504426,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.04,
+     "stop": 0.005,
+     "dy": -0.015,
+     "crr": 0.05,
+     "down": 5,
+     "which": [
+      0,
+      2,
+      5,
+      8,
+      9
+     ],
+     "stop_true": 0.003555595213564633,
+     "v_release": 0.22046014379529927,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.04,
+     "stop": 0.005,
+     "dy": -0.015,
+     "crr": 0.065,
+     "down": 5,
+     "which": [
+      0,
+      2,
+      5,
+      8,
+      9
+     ],
+     "stop_true": 0.004221160075131181,
+     "v_release": 0.20696574513553911,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.04,
+     "stop": 0.005,
+     "dy": 0.0,
+     "crr": 0.035,
+     "down": 2,
+     "which": [
+      0,
+      4
+     ],
+     "stop_true": 0.00305025246981816,
+     "v_release": 0.2233815544740533,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.04,
+     "stop": 0.005,
+     "dy": 0.0,
+     "crr": 0.05,
+     "down": 2,
+     "which": [
+      0,
+      4
+     ],
+     "stop_true": 0.0035429467505622148,
+     "v_release": 0.22046038085960953,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.04,
+     "stop": 0.005,
+     "dy": 0.0,
+     "crr": 0.065,
+     "down": 3,
+     "which": [
+      0,
+      4,
+      8
+     ],
+     "stop_true": 0.004233787400307665,
+     "v_release": 0.2066968409029744,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.04,
+     "stop": 0.005,
+     "dy": 0.015,
+     "crr": 0.035,
+     "down": 5,
+     "which": [
+      0,
+      1,
+      3,
+      4,
+      7
+     ],
+     "stop_true": 0.0030548112417496665,
+     "v_release": 0.22338155447617683,
+     "touch": true
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.04,
+     "stop": 0.005,
+     "dy": 0.015,
+     "crr": 0.05,
+     "down": 7,
+     "which": [
+      0,
+      1,
+      3,
+      4,
+      6,
+      7,
+      8
+     ],
+     "stop_true": 0.0035324922374463386,
+     "v_release": 0.22046038000097398,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.04,
+     "stop": 0.005,
+     "dy": 0.015,
+     "crr": 0.065,
+     "down": 7,
+     "which": [
+      0,
+      1,
+      3,
+      4,
+      6,
+      7,
+      8
+     ],
+     "stop_true": 0.004240956460798251,
+     "v_release": 0.20696590052349828,
+     "touch": false
+    }
+   ],
+   "video": {
+    "pins": "marker",
+    "spacing": 0.04,
+    "stop": 0.005,
+    "dy": 0.0,
+    "crr": 0.05,
+    "down": 3,
+    "which": [
+     0,
+     4,
+     7
+    ],
+    "stop_true": 0.003568307645416602,
+    "v_release": 0.19815335527614106,
+    "touch": false
+   },
+   "mean": 4.777777777777778,
+   "stop_true": 0.0035429467505622148,
+   "touch": 1
+  },
+  {
+   "pins": "marker",
+   "spacing": 0.04,
+   "stop": 0.015,
+   "runs": [
+    {
+     "pins": "marker",
+     "spacing": 0.04,
+     "stop": 0.015,
+     "dy": -0.015,
+     "crr": 0.035,
+     "down": 5,
+     "which": [
+      0,
+      2,
+      5,
+      8,
+      9
+     ],
+     "stop_true": 0.013541600893738903,
+     "v_release": 0.2066686695780943,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.04,
+     "stop": 0.015,
+     "dy": -0.015,
+     "crr": 0.05,
+     "down": 7,
+     "which": [
+      0,
+      2,
+      4,
+      5,
+      6,
+      8,
+      9
+     ],
+     "stop_true": 0.014119159687274063,
+     "v_release": 0.20068654563314234,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.04,
+     "stop": 0.015,
+     "dy": -0.015,
+     "crr": 0.065,
+     "down": 5,
+     "which": [
+      0,
+      2,
+      5,
+      8,
+      9
+     ],
+     "stop_true": 0.01491303967878288,
+     "v_release": 0.2517062907416971,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.04,
+     "stop": 0.015,
+     "dy": 0.0,
+     "crr": 0.035,
+     "down": 2,
+     "which": [
+      0,
+      4
+     ],
+     "stop_true": 0.013541612633373168,
+     "v_release": 0.20666882914929002,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.04,
+     "stop": 0.015,
+     "dy": 0.0,
+     "crr": 0.05,
+     "down": 2,
+     "which": [
+      0,
+      4
+     ],
+     "stop_true": 0.014119159513375945,
+     "v_release": 0.200686496523776,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.04,
+     "stop": 0.015,
+     "dy": 0.0,
+     "crr": 0.065,
+     "down": 3,
+     "which": [
+      0,
+      4,
+      8
+     ],
+     "stop_true": 0.014879828267495232,
+     "v_release": 0.2501172800242939,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.04,
+     "stop": 0.015,
+     "dy": 0.015,
+     "crr": 0.035,
+     "down": 4,
+     "which": [
+      0,
+      1,
+      4,
+      7
+     ],
+     "stop_true": 0.013541612633362954,
+     "v_release": 0.20666882914892262,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.04,
+     "stop": 0.015,
+     "dy": 0.015,
+     "crr": 0.05,
+     "down": 3,
+     "which": [
+      0,
+      4,
+      7
+     ],
+     "stop_true": 0.01411915951400533,
+     "v_release": 0.20068649670163602,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.04,
+     "stop": 0.015,
+     "dy": 0.015,
+     "crr": 0.065,
+     "down": 7,
+     "which": [
+      0,
+      1,
+      3,
+      4,
+      6,
+      7,
+      8
+     ],
+     "stop_true": 0.01491478000482882,
+     "v_release": 0.25170653853686814,
+     "touch": false
+    }
+   ],
+   "video": {
+    "pins": "marker",
+    "spacing": 0.04,
+    "stop": 0.015,
+    "dy": 0.0,
+    "crr": 0.05,
+    "down": 2,
+    "which": [
+     0,
+     4
+    ],
+    "stop_true": 0.014287762406046345,
+    "v_release": 0.22454694947804088,
+    "touch": false
+   },
+   "mean": 4.222222222222222,
+   "stop_true": 0.01411915951400533,
+   "touch": 0
+  },
+  {
+   "pins": "marker",
+   "spacing": 0.04,
+   "stop": 0.025,
+   "runs": [
+    {
+     "pins": "marker",
+     "spacing": 0.04,
+     "stop": 0.025,
+     "dy": -0.015,
+     "crr": 0.035,
+     "down": 5,
+     "which": [
+      0,
+      2,
+      5,
+      8,
+      9
+     ],
+     "stop_true": 0.024362035679012517,
+     "v_release": 0.22276435378777082,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.04,
+     "stop": 0.025,
+     "dy": -0.015,
+     "crr": 0.05,
+     "down": 5,
+     "which": [
+      0,
+      2,
+      5,
+      8,
+      9
+     ],
+     "stop_true": 0.02480287208079268,
+     "v_release": 0.21824657483498222,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.04,
+     "stop": 0.025,
+     "dy": -0.015,
+     "crr": 0.065,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.023340137697544616,
+     "v_release": 0.20920891642494013,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.04,
+     "stop": 0.025,
+     "dy": 0.0,
+     "crr": 0.035,
+     "down": 2,
+     "which": [
+      0,
+      4
+     ],
+     "stop_true": 0.024362036214227722,
+     "v_release": 0.2227645293755624,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.04,
+     "stop": 0.025,
+     "dy": 0.0,
+     "crr": 0.05,
+     "down": 2,
+     "which": [
+      0,
+      4
+     ],
+     "stop_true": 0.02480287193021946,
+     "v_release": 0.21824652384947887,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.04,
+     "stop": 0.025,
+     "dy": 0.0,
+     "crr": 0.065,
+     "down": 3,
+     "which": [
+      0,
+      4,
+      8
+     ],
+     "stop_true": 0.0233402435114759,
+     "v_release": 0.2092401557630172,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.04,
+     "stop": 0.025,
+     "dy": 0.015,
+     "crr": 0.035,
+     "down": 4,
+     "which": [
+      0,
+      1,
+      4,
+      7
+     ],
+     "stop_true": 0.024362036214216842,
+     "v_release": 0.22276452937515726,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.04,
+     "stop": 0.025,
+     "dy": 0.015,
+     "crr": 0.05,
+     "down": 4,
+     "which": [
+      0,
+      1,
+      4,
+      7
+     ],
+     "stop_true": 0.02480287193077113,
+     "v_release": 0.21824652403413372,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.04,
+     "stop": 0.025,
+     "dy": 0.015,
+     "crr": 0.065,
+     "down": 2,
+     "which": [
+      0,
+      4
+     ],
+     "stop_true": 0.023340137555464047,
+     "v_release": 0.20920887321574638,
+     "touch": false
+    }
+   ],
+   "video": {
+    "pins": "marker",
+    "spacing": 0.04,
+    "stop": 0.025,
+    "dy": 0.0,
+    "crr": 0.05,
+    "down": 3,
+    "which": [
+     0,
+     4,
+     7
+    ],
+    "stop_true": 0.024894665138817662,
+    "v_release": 0.210372220116988,
+    "touch": false
+   },
+   "mean": 3.0,
+   "stop_true": 0.024362036214216842,
+   "touch": 0
+  },
+  {
+   "pins": "marker",
+   "spacing": 0.04,
+   "stop": 0.04,
+   "runs": [
+    {
+     "pins": "marker",
+     "spacing": 0.04,
+     "stop": 0.04,
+     "dy": -0.015,
+     "crr": 0.035,
+     "down": 7,
+     "which": [
+      0,
+      2,
+      4,
+      5,
+      7,
+      8,
+      9
+     ],
+     "stop_true": 0.03916240068432164,
+     "v_release": 0.2075623602633435,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.04,
+     "stop": 0.04,
+     "dy": -0.015,
+     "crr": 0.05,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.03968908011800831,
+     "v_release": 0.2095600119309252,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.04,
+     "stop": 0.04,
+     "dy": -0.015,
+     "crr": 0.065,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.038212165079573146,
+     "v_release": 0.2085296021181765,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.04,
+     "stop": 0.04,
+     "dy": 0.0,
+     "crr": 0.035,
+     "down": 2,
+     "which": [
+      0,
+      4
+     ],
+     "stop_true": 0.039162400617338555,
+     "v_release": 0.2075623411959978,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.04,
+     "stop": 0.04,
+     "dy": 0.0,
+     "crr": 0.05,
+     "down": 2,
+     "which": [
+      0,
+      4
+     ],
+     "stop_true": 0.03968908014150452,
+     "v_release": 0.2095600181829608,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.04,
+     "stop": 0.04,
+     "dy": 0.0,
+     "crr": 0.065,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.03821214536971773,
+     "v_release": 0.20852402336432457,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.04,
+     "stop": 0.04,
+     "dy": 0.015,
+     "crr": 0.035,
+     "down": 4,
+     "which": [
+      0,
+      4,
+      8,
+      9
+     ],
+     "stop_true": 0.03916240061733911,
+     "v_release": 0.20756234119604508,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.04,
+     "stop": 0.04,
+     "dy": 0.015,
+     "crr": 0.05,
+     "down": 3,
+     "which": [
+      0,
+      4,
+      8
+     ],
+     "stop_true": 0.03968908014140993,
+     "v_release": 0.2095600181603143,
+     "touch": false
+    },
+    {
+     "pins": "marker",
+     "spacing": 0.04,
+     "stop": 0.04,
+     "dy": 0.015,
+     "crr": 0.065,
+     "down": 0,
+     "which": [],
+     "stop_true": 0.03821216510684178,
+     "v_release": 0.2085296098350137,
+     "touch": false
+    }
+   ],
+   "video": {
+    "pins": "marker",
+    "spacing": 0.04,
+    "stop": 0.04,
+    "dy": 0.0,
+    "crr": 0.05,
+    "down": 3,
+    "which": [
+     0,
+     4,
+     8
+    ],
+    "stop_true": 0.03975694170968247,
+    "v_release": 0.2041647962380288,
+    "touch": false
+   },
+   "mean": 2.0,
+   "stop_true": 0.03916240061733911,
+   "touch": 0
+  }
+ ]
+}

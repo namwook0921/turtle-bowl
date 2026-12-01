@@ -33,7 +33,7 @@ class CloudParams:
     cam_x: float = 0.0515
     cam_y: float = 0.0
     cam_z: float = 0.095
-    cam_pitch_deg: float = 15.0
+    cam_pitch_deg: float = -8.12     # positive = down; real mount is 8.12 deg up
     stride: int = 2                  # use every n-th pixel
     max_range: float = 2.6
     # floor RANSAC (HW5 uses 1 cm and a few hundred iterations)

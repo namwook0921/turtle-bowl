@@ -4,7 +4,7 @@ bowling_perception:
     cam_x: 0.0515          # camera optical centre in base_footprint (m)
     cam_y: 0.0
     cam_z: 0.095
-    cam_pitch_deg: 15.0
+    cam_pitch_deg: -8.12   # positive = down; real mount is 8.12 deg UP
     ball_radius: 0.05
     ball_hsv_lo: [100, 120, 40]     # sim ball is blue
     ball_hsv_hi: [130, 255, 255]
@@ -14,7 +14,7 @@ bowling_perception:
     depth_cam_x: 0.0515
     depth_cam_y: 0.0
     depth_cam_z: 0.095
-    depth_cam_pitch_deg: 15.0
+    depth_cam_pitch_deg: -8.12   # positive = down; real mount is 8.12 deg UP
 bowler:
   ros__parameters:
     ball_radius: 0.05
