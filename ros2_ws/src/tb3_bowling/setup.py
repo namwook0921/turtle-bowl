@@ -18,6 +18,7 @@ setup(
             "mujoco_bridge = tb3_bowling.mujoco_bridge:main",
             "perception = tb3_bowling.perception_node:main",
             "bowler = tb3_bowling.bowler_node:main",
+            "ram_ball = tb3_bowling.ram_ball_node:main",
         ],
     },
 )
