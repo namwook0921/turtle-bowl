@@ -11,6 +11,7 @@ import math
 from collections import deque
 import rclpy
 from rclpy.node import Node
+from rclpy.qos import qos_profile_sensor_data
 from geometry_msgs.msg import Twist, TwistStamped, PointStamped, PoseArray
 from nav_msgs.msg import Odometry
 from std_msgs.msg import String, Empty
@@ -31,8 +32,9 @@ class BowlerNode(Node):
         self.running = self.declare_parameter("autostart", False).value
         rate = self.declare_parameter("control_rate", 20.0).value
         self.odom_hist = deque(maxlen=400)       # (t, x, y, yaw)
+        self.odom_rx = None                      # local arrival time (robot clock may differ)
         self.last_ball = None
-        self.create_subscription(Odometry, "odom", self._on_odom, 20)
+        self.create_subscription(Odometry, "odom", self._on_odom, qos_profile_sensor_data)
         self.create_subscription(PointStamped, "bowling/ball", self._on_ball, 10)
         self.create_subscription(PoseArray, "bowling/pins", self._on_pins, 10)
         self.create_subscription(Empty, "bowling/start", self._on_start, 1)
@@ -49,6 +51,7 @@ class BowlerNode(Node):
 
     def _on_odom(self, m: Odometry):
         p = m.pose.pose
+        self.odom_rx = self.get_clock().now().nanoseconds * 1e-9
         self.odom_hist.append((stamp_to_sec(m.header.stamp), p.position.x, p.position.y,
                                yaw_from_quat(p.orientation)))
 
@@ -93,7 +96,7 @@ class BowlerNode(Node):
         if not self.running or not self.odom_hist:
             return
         now = self.get_clock().now().nanoseconds * 1e-9
-        if now - self.odom_hist[-1][0] > 0.5:
+        if now - self.odom_rx > 1.0:
             self._send(0.0, 0.0)                 # stale odom: stop
             self.get_logger().warn("odom stale, holding", throttle_duration_sec=2.0)
             return
