@@ -24,6 +24,7 @@ then `python -I check_fit.py` to re-verify the fit against the robot mesh.
 """
 from __future__ import annotations
 
+import json
 import math
 from pathlib import Path
 
@@ -45,11 +46,15 @@ LUG_B_X = -20.0        # CHECK free "upper" lug (fills the top half), 24 mm in f
 WHEEL_TOP_Z = 66.0     # top of the tyre
 WHEEL_OUT_U = 89.1     # outer face of the right wheel
 
-# ---- Bat spec: same geometry as the sim bat (scene.py / planner.py)
+# ---- Bat spec: same geometry as the sim bat (turtlebowl/sim/tb3_model.py BatSpec)
 TIP_R = 350.0          # wheel-axle centre to bat tip = sim `bat_length` 0.35
 FACE_X = 10.0          # strike face plane = sim `bat_half_thick` 0.010
 BLADE_T = 20.0         # blade thickness (x)
-BLADE_Z0, BLADE_Z1 = 30.0, 70.0   # blade bottom / top: centred on the ball centre (50 mm)
+BLADE_Z0, BLADE_Z1 = 12.0, 52.0   # blade bottom / top. 12 mm clears the carpet with the tip sagging a
+                                  # little; the ball's centre must sit well inside this band
+BALL_D = 65.0          # the ball it is drawn with: a 65 mm street hockey ball (centre 32.5 mm up)
+BALL_D_RANGE = (43.0, 70.0)   # ball diameters the blade suits: from a golf ball to a 70 mm toy ball
+HIT_R = 260.0          # where along the bat the ball should be struck, from the wheel-axle centre
 TIP_FILLET = 6.0       # corner radius of the tip, seen from the front
 EDGE_R = 3.0           # fillet on the long edges of the blade and arch (must stay below TIP_FILLET)
 
@@ -260,4 +265,10 @@ if __name__ == "__main__":
         if name in ASSEMBLY:
             export_stl(part, str(out / "stl_robot_frame" / f"{name}.stl"), tolerance=0.01, angular_tolerance=0.1)
     export_step(Compound(children=[built[n] for n in ASSEMBLY]), str(out / "step" / "bat_assembly.step"))
+    # the numbers the sim copies (turtlebowl/sim/tb3_model.py BatSpec; a test compares them), in metres
+    vol = sum(built[n].volume for n in ASSEMBLY)
+    blade_vol = BLADE_T * (BLADE_Z1 - BLADE_Z0) * (TIP_R - BLADE_ROOT_U)
+    spec = dict(tip_r=TIP_R / 1e3, root_r=BLADE_ROOT_U / 1e3, face_x=FACE_X / 1e3, thick=BLADE_T / 1e3,
+                z0=BLADE_Z0 / 1e3, z1=BLADE_Z1 / 1e3, hit_r=HIT_R / 1e3, blade_volume_frac=round(blade_vol / vol, 3))
+    (out / "bat_spec.json").write_text(json.dumps(spec, indent=1) + "\n")
     print(f"lap joint from {LAP_U0:.1f} to {LAP_U1:.1f} mm out; tip at {TIP_R:.0f} mm; wrote {out}")

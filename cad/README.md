@@ -1,9 +1,20 @@
-# Printable bat for the TurtleBot3 Burger
+# Printable parts: the bat, and the pins
+
+- `bat/`: a 35 cm bat for the TurtleBot3 Burger (below).
+- `pins/`: small top-heavy bowling pins the camera can find ([Pins](#pins)).
+- `turtlebot3_burger/`: the ROBOTIS meshes the bat was fitted against.
+
+# Bat
 
 A 35 cm bat that bolts to the right-hand edge of the robot's third waffle plate, arches over
-the right wheel and puts a flat 40 mm tall strike face at ball-centre height. It matches the
-sim bat (`RobotParams(attachment="bat", bat_length=0.35)`): the tip is 350 mm from the centre
-of the wheel axle and the strike face is 10 mm in front of the axle line.
+the right wheel and puts a flat 40 mm tall strike face 12 to 52 mm above the floor. That band
+covers the centre of any ball from a golf ball (43 mm) to a 70 mm toy ball; it is drawn with
+the 65 mm street hockey ball the sim does best with. It matches the sim bat (`BatSpec` in
+`ros2_ws/src/turtlebowl/turtlebowl/sim/tb3_model.py`): the tip is 350 mm from the centre of
+the wheel axle and the strike face is 10 mm in front of the axle line.
+
+An earlier version of this bat had its blade 30 to 70 mm up, for a 10 cm ball. If you printed
+that one, it will clip the top of a small ball: reprint `bat_mount` and `bat_outer`.
 
 ![bat on the robot](bat/out/renders/iso.png)
 
@@ -36,12 +47,12 @@ Files are in `bat/out/stl_print/`, already lying the right way up. Don't rotate 
 
 | part | bed footprint | height | PLA | lies on |
 |---|---|---|---|---|
-| `bat_mount.stl` | 79 x 172 mm | 70 mm | 81 g | its strike face |
+| `bat_mount.stl` | 97 x 172 mm | 70 mm | 86 g | its strike face |
 | `bat_outer.stl` | 40 x 172 mm | 20 mm | 60 g | its back face |
 | `clamp_fit_test.stl` (optional) | 52 x 24 mm | 23 mm | 10 g | the spine |
 
-PLA or PETG, 0.2 mm layers, 4 walls, 20 % infill, no supports. That comes to about 141 g,
-close to the 150 g bat in the sim. The only bridges are the two nut slots (5.8 mm) and the
+PLA or PETG, 0.2 mm layers, 4 walls, 20 % infill, no supports. That comes to about 146 g,
+which is what the sim's bat weighs. The only bridges are the two nut slots (5.8 mm) and the
 screw holes. `bat/out/step/` has STEP files if you want to edit in CAD.
 
 The long edges of the blade and arch have a 3 mm fillet (`EDGE_R`). On each part one set of
@@ -73,20 +84,15 @@ those edges touches the bed, where a fillet starts out as a shallow overhang: th
    front screw the long arm runs between the top of the wheel and the underside of the mount
    and has about a quarter turn of swing, so turn, reseat, turn. Hold a finger on the top nut
    while you start that screw.
-5. Spin the right wheel by hand. It should clear the arch by about 5 mm all round. The blade
-   should sit 30 mm off the floor.
+5. Spin the right wheel by hand. It should clear the mount by about 5 mm, above and beside.
+   The blade should sit 12 mm off the floor along its whole length. If the tip sags lower than
+   about 8 mm it will drag on carpet: check the clamp is seated flat on the plate.
 
-## Tell the planner
+## Tell the software
 
-In `ros2_ws/src/tb3_bowling/config/real.yaml`:
-
-```yaml
-bat_length: 0.35
-bat_hit_r: 0.31      # 4 cm in from the tip, as in the sim
-bat_bias_deg: 2.8    # sim value for the 35 cm bat; retune with practice shots
-```
-
-`bat_half_thick` (0.010) already matches.
+The bat's numbers live in `ros2_ws/src/turtlebowl/config/robot_bat.yaml` (`bat_tip_r`,
+`bat_face_x`, `bat_half_thick`) and already match this model. What does need measuring on the
+robot is how the bat throws: see "On the real robot" in `ros2_ws/src/turtlebowl/README.md`.
 
 ## Change it
 
@@ -101,8 +107,10 @@ python -I render.py        # out/renders/*.png
 python -I draw_clamp.py    # out/renders/clamp_sections.png
 ```
 
-`TIP_R` sets the length. It is measured from the wheel-axle centre, like `bat_length` in the
-sim, so the blade outside the wheel is 256 mm long. The split between the two parts moves
+`TIP_R` sets the length. It is measured from the wheel-axle centre, like `tip_r` in the sim,
+so the blade outside the wheel is 256 mm long. `BLADE_Z0` and `BLADE_Z1` set the blade's
+height band. `python bat.py` also writes `out/bat_spec.json`, the numbers the sim copies; a
+test in `ros2_ws/src/turtlebowl/test` fails if the two drift apart. The split between the two parts moves
 with it so they stay the same length; past about `TIP_R = 360` they no longer fit a 180 mm bed.
 
 If Anaconda prints a long "compiled using NumPy 1.x" warning when a script starts, it comes
@@ -121,3 +129,39 @@ front standoff (the tightest spot), 5.2 mm to the wheel.
 A strike pushes the tip backwards, which tries to twist the clamp on the plate. The two screws
 are only 24 mm apart, so clamp friction does most of the work: tighten them properly, and
 check them after the first few shots.
+
+# Pins
+
+![pin section](pins/out/pin_section.png)
+
+Ten of these make a rack: 95 mm tall, 30 mm across the top, 20 mm foot, about 10.5 g, set
+76 mm apart. Two printed parts each:
+
+| part | colour | how to print | PLA |
+|---|---|---|---|
+| `pins/out/stl_print/pin_body_vase.stl` | white | **spiral vase mode**, line width 0.5 mm, 3 bottom layers | 4.3 g |
+| `pins/out/stl_print/pin_cap.stl` | red | normal, 100 % infill, as oriented (plug down) | 6.2 g |
+
+Push the cap's plug into the top of the body until it wedges; it stops 2 to 3 mm below the rim.
+A drop of glue keeps it there.
+
+Why this shape:
+
+- **Top-heavy.** The cap is 60 % of the mass, so the centre of mass is 66 mm up (69 % of the
+  height) over a 20 mm foot. The pin tips past 8.6 degrees. In sim it falls where a toy pin of
+  the same mass gets shoved along the carpet.
+- **A narrow red knob.** The camera finds pins by a red mark and ranges them by the mark's
+  height above the foot. From 4.5 cm up, the pins of a rack overlap in the image; a red band
+  as wide as the pin merged into one stripe and only 22 % of pins were found. A 14 mm knob
+  leaves a gap between neighbours and doubles that. The plug sits below the rim so that only
+  the knob shows red from the side.
+- **Taller than the spacing.** The pins stand 76 mm apart and are 95 mm tall, so a falling
+  pin reaches its neighbours.
+
+The body must be white or light, and the floor darker than it: the camera follows the body
+down from the knob to find the foot. `python pins/pin.py` rebuilds everything and writes
+`out/pin_spec.json`, which the sim's `PINS["print95"]` copies (also checked by a test).
+
+Not printed or tried yet. Things to check on the first one: the cap wedges at the right depth
+(change `PLUG_UNDERSIZE`), the pin stands on your carpet without rocking (a larger `FOOT_D`
+is steadier and harder to knock down), and it weighs about 10.5 g.

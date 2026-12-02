@@ -2,19 +2,25 @@
 
     python -I render.py        (after `python bat.py`; on macOS use plain python, not mjpython)
 
-The blue ball sits where the planner puts it for a strike: 4 cm in from the tip.
+The blue ball sits where the planner puts it for a strike: at the bat's hit radius.
 """
 from pathlib import Path
+
+import sys
 
 import mujoco
 import numpy as np
 from PIL import Image
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))   # `python -I` leaves the script's folder off the path
+import bat  # noqa: E402
+
 HERE = Path(__file__).resolve().parent
 MESHES = HERE.parent / "turtlebot3_burger" / "meshes"
 BAT = HERE / "out" / "stl_robot_frame"
 OUT = HERE / "out" / "renders"
-BALL = (0.064, -0.310, 0.050)      # bat_half_thick + ball_radius + 4 mm, -bat_hit_r, ball_radius
+BALL_R = bat.BALL_D / 2000.0
+BALL = (bat.FACE_X / 1000.0 + BALL_R + 0.004, -bat.HIT_R / 1000.0, BALL_R)   # just ahead of the strike face
 
 
 def cam(name, pos, target, extent=None, fovy_deg=None):
@@ -68,7 +74,7 @@ XML = f"""
     <geom type="mesh" mesh="lds" pos="-0.032 0 0.182" rgba="0.22 0.22 0.27 1"/>
     <geom type="mesh" mesh="mount" rgba="0.93 0.45 0.10 1"/>
     <geom type="mesh" mesh="outer" rgba="0.98 0.72 0.15 1"/>
-    <geom name="ball" type="sphere" size="0.05" pos="{BALL[0]} {BALL[1]} {BALL[2]}" rgba="0.15 0.3 0.85 0.55"/>
+    <geom name="ball" type="sphere" size="{BALL_R}" pos="{BALL[0]} {BALL[1]} {BALL[2]}" rgba="0.15 0.3 0.85 0.55"/>
     {' '.join(CAMERAS)}
   </worldbody>
 </mujoco>"""
@@ -82,7 +88,7 @@ def overview(shots):
 
     blade = trimesh.load(BAT / "bat_outer.stl", force="mesh").bounds
     z0, z1 = blade[0][2], blade[1][2]
-    mid = (z0 + z1) / 2
+    mid = bat.BALL_D / 2
     top = trimesh.load(BAT / "bat_mount.stl", force="mesh").bounds[1][2]
     tip = -blade[0][1]
 
@@ -98,18 +104,18 @@ def overview(shots):
     ax2.annotate("", (-200, 0), (-200, z0), arrowprops=dim)
     ax2.text(-194, z0 / 2, f"{z0:.0f} mm off the floor", va="center", fontsize=11)
     ax2.annotate("", (-200, z0), (-200, z1), arrowprops=dict(dim, color="w"))
-    ax2.text(-194, mid + 9, f"{z1 - z0:.0f} mm tall", va="center", color="w", fontsize=11)
+    ax2.text(-194, (z0 + z1) / 2 + 9, f"{z1 - z0:.0f} mm tall", va="center", color="w", fontsize=11)
     ax2.annotate("", (-tip, -30), (0, -30), arrowprops=dim)
     ax2.text(-tip / 2, -35, f"tip is {tip:.0f} mm from the wheel-axle centre", ha="center", va="top", fontsize=11)
     ax2.plot([0, 0], [-38, 30], color="k", lw=0.8, ls="-.")
-    ax2.text(-372, 228, f"Blade: {z0:.0f} to {z1:.0f} mm above the floor,\ncentred on a 100 mm ball ({mid:.0f} mm).\n"
+    ax2.text(-372, 228, f"Blade: {z0:.0f} to {z1:.0f} mm above the floor.\nDrawn with a {bat.BALL_D:.0f} mm ball (centre {mid:.1f} mm).\n"
                         f"Arch over the wheel: {WHEEL_TOP + 6:.0f} mm (tyre top is {WHEEL_TOP:.0f} mm).\n"
                         f"Top of the mount: {top:.1f} mm.", va="top", fontsize=11,
              bbox=dict(boxstyle="round", fc="w", ec="0.6"))
     ax2.set_xlim(FRONT_VIEW_MM[0], FRONT_VIEW_MM[1]); ax2.set_ylim(-55, FRONT_VIEW_MM[3] - 10)
     ax2.set_xticks([])
     ax2.set_yticks([0, z0, mid, z1, top])
-    ax2.set_yticklabels(["0  floor", f"{z0:.0f}  blade bottom", f"{mid:.0f}  ball centre", f"{z1:.0f}  blade top", f"{top:.0f}  top of mount"])
+    ax2.set_yticklabels(["0  floor", f"{z0:.0f}  blade bottom", f"{mid:.1f}  ball centre", f"{z1:.0f}  blade top", f"{top:.0f}  top of mount"])
     ax2.set_title("Seen from the front, heights in mm (bat is on the robot's right)", fontsize=13)
     fig.tight_layout()
     fig.savefig(OUT / "overview.png", dpi=90)

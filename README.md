@@ -113,6 +113,10 @@ speed/torque ±10%, ball placement ±5 mm, robot start yaw ±2°, command latenc
 - Spring kicker stiffness 0.3 Nm/rad is a design choice, not a part.
 
 ## ROS 2 stack (sim and real)
+The current stack is `ros2_ws/src/turtlebowl`: the U pusher (`README.md` there) and the bat
+(`README_BAT.md` there). Printable bat and pins are in `cad/`. What follows describes the older
+`tb3_bowling` package.
+
 See `ros2_ws/src/tb3_bowling/README.md`: MuJoCo bridge, perception (depth point cloud with
 RANSAC floor fit, or RGB colour), bowler nodes, the realistic-room sim option, plus what to
 retune on the real robot. `scene.py` here is the same file as the package's `sim/scene.py`

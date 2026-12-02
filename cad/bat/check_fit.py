@@ -163,9 +163,13 @@ def main() -> int:
     check(abs(-lo[1] - bat.TIP_R) < 0.01, "tip radius", f"{-lo[1]:.1f} mm from the wheel-axle centre (bat_length)")
     blade = meshes["bat_outer"].bounds
     check(abs(blade[1][0] - bat.FACE_X) < 0.01, "strike face", f"flat, at x = +{blade[1][0]:.1f} mm (bat_half_thick)")
-    check(abs((blade[0][2] + blade[1][2]) / 2 - 50.0) < 0.01, "blade height",
-          f"{blade[0][2]:.0f} to {blade[1][2]:.0f} mm above the floor, centred on a 100 mm ball")
-    check(lo[2] >= 25.0, "floor clearance", f"{lo[2]:.0f} mm")
+    d_lo, d_hi = bat.BALL_D_RANGE
+    check(blade[0][2] <= d_lo / 2 - 6 and blade[1][2] >= d_hi / 2 + 6, "blade height",
+          f"{blade[0][2]:.0f} to {blade[1][2]:.0f} mm above the floor: at least 6 mm of blade above and below "
+          f"the centre of any ball from {d_lo:.0f} to {d_hi:.0f} mm")
+    check(lo[2] >= 10.0, "floor clearance", f"{lo[2]:.0f} mm")
+    check(bat.BLADE_ROOT_U + 60 < bat.HIT_R < bat.TIP_R - 40, "hit radius",
+          f"{bat.HIT_R:.0f} mm from the axle centre, {bat.TIP_R - bat.HIT_R:.0f} mm in from the tip")
 
     print("\n4. Printability (orientation as exported to out/stl_print)")
     total_g = 0.0
@@ -196,7 +200,7 @@ def main() -> int:
         if name in bat.ASSEMBLY:
             total_g += grams
         print(f"         {name}: about {grams:.0f} g of PLA at {WALL} mm walls, {INFILL:.0%} infill")
-    print(f"         bat total: about {total_g:.0f} g printed + 4 screws/nuts (sim studied 60-300 g, 150 g nominal)")
+    print(f"         bat total: about {total_g:.0f} g printed + 4 screws/nuts (the sim's BatSpec.mass should match)")
 
     print(f"\n{'ALL CHECKS PASSED' if not failures else 'FAILED: ' + '; '.join(failures)}")
     return 1 if failures else 0
