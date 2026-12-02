@@ -1,0 +1,54 @@
+# Workstation-side parameters for the REAL robot with the BAT (cad/bat), the printed pins
+# (cad/pins) and a 65 mm orange street hockey ball, ~50 g.
+# Written by tools/bat_make_config.py from the sim's values. Every MEASURE line needs a tape
+# measure or a scale; CALIBRATE lines need the procedure in README.md ("On the real robot").
+# Positions are in base_footprint (floor point under the wheel axle, x forward, y left).
+#   ros2 launch turtlebowl bowl.launch.py params_file:=<this file>
+bowl_perception:
+  ros__parameters:
+    compressed: true
+    image_topic: /image_raw/compressed  # /<ROBOT>/image_raw/compressed on namespaced robots (Lab 4)
+    camera_info_topic: /camera_info
+    cam_x: 0.044                        # MEASURE: lens, forward of the axle
+    cam_y: 0.0                          # MEASURE: lens, left of centre
+    cam_z: 0.045                        # MEASURE: lens height above the floor
+    cam_pitch_up_deg: 8.12              # MEASURE (Lab 4 staff value); ranging is insensitive to it
+    cam_roll_deg: -0.17
+    ball_radius: 0.0325                 # MEASURE: ball diameter / 2
+    ball_offaxis: true                  # range the ball with the off-axis correction (the bat needs the cm)
+    ball_r_bias_px: -0.6                # CALIBRATE: ball at a taped 0.50 m from the lens; change until it reads 0.50
+    ball_hsv: [7, 130, 70, 22, 255, 255]          # orange; TUNE on a real frame under the room lights
+    pin_height: 0.095                   # MEASURE
+    pin_width: 0.04                     # twice the distance from the pin's visible face to its axis
+    band_z: 0.089                       # MEASURE: height of the red knob's centre
+    band_width: 0.014                   # MEASURE: knob diameter
+    band_hsv: [0, 110, 60, 4, 255, 255, 172, 110, 60, 180, 255, 255]   # red; TUNE
+bowler:
+  ros__parameters:
+    mode: bat                           # batgame.BatGame instead of the U pusher's game.Game
+    ball_radius: 0.0325
+    ball_mass: 0.05                    # MEASURE (kitchen scale)
+    ball_hollow: true
+    pin_radius: 0.015
+    pin_height: 0.095
+    pin_mass: 0.0105                   # MEASURE
+    rack_spacing: 0.076                 # MEASURE: centre to centre, as you set the pins up
+    bat_tip_r: 0.35                     # axle centre to bat tip (cad/bat TIP_R)
+    bat_face_x: 0.01                    # strike face ahead of the axle line (FACE_X)
+    bat_half_thick: 0.01
+    # --- how the bat throws: CALIBRATE with practice swings. The ball's path in the tangent
+    #     frame (x along the tangent at the ball, y to its left): strike_y at each strike_x,
+    #     one row per strike_rho (distance robot centre -> ball). These are the sim's.
+    rho_nominal: 0.2652
+    strike_rho: [0.2262, 0.2457, 0.2652, 0.2849]
+    strike_x: [0.04, 0.08, 0.12, 0.16, 0.2, 0.24, 0.28, 0.32, 0.36, 0.4, 0.44, 0.48, 0.52, 0.56, 0.6, 0.64, 0.68, 0.72, 0.76, 0.8]
+    strike_y: [0.0035, 0.0028, 0.0048, 0.0093, 0.0146, 0.0223, 0.0312, 0.0394, 0.0475, 0.057, 0.0643, 0.075, 0.0796, 0.083, 0.0863, 0.0894, 0.0924, 0.0953, 0.0986, 0.1007,
+               0.0039, 0.0035, 0.0057, 0.01, 0.0163, 0.0248, 0.0346, 0.0437, 0.0526, 0.063, 0.0713, 0.0828, 0.0884, 0.0929, 0.0973, 0.1015, 0.1056, 0.1096, 0.1135, 0.1172,
+               0.0042, 0.004, 0.0062, 0.0106, 0.0176, 0.027, 0.0376, 0.0474, 0.0572, 0.0685, 0.0776, 0.09, 0.0965, 0.1019, 0.1072, 0.1124, 0.1175, 0.1225, 0.1274, 0.1321,
+               0.0046, 0.0047, 0.0071, 0.0114, 0.0182, 0.0281, 0.0391, 0.0493, 0.0595, 0.0711, 0.0806, 0.0934, 0.1003, 0.1061, 0.1119, 0.1176, 0.1231, 0.1286, 0.134, 0.1393]
+    strike_v: [0.7889, 0.8451, 0.8979, 0.9479]             # release speed (m/s) per strike_rho
+    strike_d_release: 0.176
+    strike_trim_deg: 0.0                # CALIBRATE first: throws pass left of the aim point -> raise by atan(miss / distance)
+    crr: 0.05                           # CALIBRATE: carpet rolling resistance, from how far a throw rolls
+    strategy: expected                  # expected | nearest | centroid
+    use_look: true

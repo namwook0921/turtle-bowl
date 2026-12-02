@@ -50,6 +50,11 @@ BALLS = {
     # balls, whole 12-piece set 4.6 oz -> ~10-12 g per piece). Mass and Crr UNMEASURED.
     "toy70": BallSpec("toy70", 0.035, 0.012, True, (0.015, 0.06), (0.10, 0.30, 0.90, 1.0),
                       "70 mm hollow plastic toy ball, ~12 g (blue: not the pin-band red)"),
+    # Street/dek hockey ball: hollow hard plastic, usually orange, 65-67 mm and 50-70 g
+    # depending on the make. For the bat it knocks down the most pins in sim: wide, and
+    # light enough to leave the bat at ~0.95 m/s. Mass and Crr UNMEASURED.
+    "hockey65": BallSpec("hockey65", 0.0325, 0.050, True, (0.03, 0.065), (1.0, 0.42, 0.05, 1.0),
+                         "65 mm orange street hockey ball, ~50 g"),
 }
 
 
@@ -70,6 +75,9 @@ class PinSpec:
     band_z: float = 0.100        # band centre height
     band_h: float = 0.008
     band_rgba: tuple = (0.85, 0.10, 0.10, 1.0)
+    cap_mass: float = 0.0        # topheavy kind: mass of the solid cap (included in `mass`)
+    cap_z: float = 0.0           # ... and the height of the cap's centre of mass
+    band_d: float = 0.0          # diameter of the coloured mark, if it is not the pin's own width
 
 
 PINS = {
@@ -92,6 +100,14 @@ PINS = {
     "marker": PinSpec("marker", "marker", 0.130, 0.017, 0.012, (0.86, 0.87, 0.88, 1.0), 0.08,
                       "dry-erase marker, cap up, 13 x 1.7 cm, ~12 g", friction=0.5,
                       band_z=0.1075, band_h=0.045),
+    # The printed pin in cad/pins: a thin white shell that widens from a narrow foot to the
+    # top, closed by a solid red plug with a narrow knob on it. The plug is the weight that
+    # makes the pin top-heavy; the knob (band_d wide, band_h tall) is the mark the camera
+    # looks for. `width` is the diameter at the top, `base_r` the foot radius. Numbers from
+    # cad/pins/out/pin_spec.json (PLA); weigh a printed one.
+    "print95": PinSpec("print95", "topheavy", 0.095, 0.030, 0.0105, (0.96, 0.96, 0.95, 1.0), 0.076,
+                       "printed top-heavy pin, 95 mm, 10.5 g, red knob", base_r=0.010, friction=0.6,
+                       band_z=0.089, band_h=0.012, cap_mass=0.0062, cap_z=0.0822, band_d=0.014),
 }
 
 
@@ -106,6 +122,8 @@ class MountSpec:
     cam_roll_deg: float = -0.17
     u_y: float = 0.0
     note: str = ""
+    tool: str = "u"              # u: the U pusher on the box-model robot; bat: ROBOTIS mesh robot + printed
+                                 # bat; sidecar: mesh robot + a U beside the right wheel
 
 
 MOUNTS = {
@@ -113,6 +131,10 @@ MOUNTS = {
     "side_u": MountSpec("side_u", u_y=0.045, note="camera centred at 4.5 cm, U shifted 4.5 cm to the left"),
     "side_cam": MountSpec("side_cam", cam_y=-0.060, note="U centred, camera 6 cm to the right at 4.5 cm"),
     "high_cam": MountSpec("high_cam", cam_z=0.100, note="U centred, camera centred at 10 cm looking over the ball"),
+    "bat": MountSpec("bat", tool="bat", note="camera centred at 4.5 cm, printed 35 cm bat on the right side (cad/bat)"),
+    # A side carriage: the U sits beside the right wheel, open to the front, with the ball's
+    # centre on the axle line. Nothing is in front of the camera.
+    "sidecar_u": MountSpec("sidecar_u", tool="sidecar", note="camera centred at 4.5 cm, U beside the right wheel"),
 }
 
 
@@ -158,6 +180,8 @@ class WorldSpec:
     u_mass: float = 0.030             # 3D-printed U. UNMEASURED
     wheel_friction: float = 1.0       # rubber on carpet
     timestep: float = 0.001
+    bat: object = None                # tb3_model.BatSpec for the bat mount (None: its defaults)
+    slope: tuple = (0.0, 0.0)         # floor tilt in rad: downhill toward +x, +y. UNMEASURED
 
 
 # ----------------------------------------------------------------------------- layout
@@ -244,6 +268,8 @@ def _pin_xml(name, x, y, p: PinSpec):
         return (f'<body name="{name}" pos="{x:.4f} {y:.4f} {p.height/2 + 0.0005:.4f}">'
                 f'<freejoint/><geom class="pin" type="cylinder" size="{r:.4f} {p.height/2:.4f}" '
                 f'mass="{p.mass}" shellinertia="true" friction="{p.friction} 0.005 0.0001"/>{band}</body>')
+    if p.kind == "topheavy":
+        return _topheavy_pin_xml(name, x, y, p)
     H, m = p.height, p.mass
     s = H / 0.15
     parts = [  # (geom xml without class/mass, mass fraction)
@@ -258,12 +284,51 @@ def _pin_xml(name, x, y, p: PinSpec):
     return f'<body name="{name}" pos="{x:.4f} {y:.4f} 0.0005"><freejoint/>{g}{band}</body>'
 
 
+def topheavy_inertia(p: PinSpec):
+    """(com_z, I_transverse, I_axial) of the printed pin: a thin conical shell (foot radius
+    base_r, top radius width/2) plus a solid cap of height band_h."""
+    r1, r2 = p.base_r, p.width / 2
+    hb, hc = p.height - p.band_h, p.band_h
+    mb, mc = p.mass - p.cap_mass, p.cap_mass
+    zb = hb / 3 * (r1 + 2 * r2) / (r1 + r2)          # centroid of a frustum's side surface
+    zc = p.cap_z or hb + hc / 2
+    com = (mb * zb + mc * zc) / (mb + mc)
+    rm = (r1 + r2) / 2
+    it = (mb * (rm * rm / 2 + hb * hb / 12 + (zb - com) ** 2)
+          + mc * ((3 * r2 * r2 + hc * hc) / 12 + (zc - com) ** 2))
+    ia = mb * rm * rm + mc * r2 * r2 / 2
+    return com, it, ia
+
+
+def _topheavy_pin_xml(name, x, y, p: PinSpec, steps=4):
+    r1, r2 = p.base_r, p.width / 2
+    hb = p.height - p.band_h
+    com, it, ia = topheavy_inertia(p)
+    g = ""
+    for k in range(steps):          # the tapered shell as a stack of cylinders
+        rk = r1 + (r2 - r1) * (k + 0.5) / steps
+        fr = f' friction="{p.friction} 0.005 0.0001"' if k == 0 else ""
+        g += (f'<geom class="pin" type="cylinder" size="{rk:.4f} {hb/steps/2:.4f}" '
+              f'pos="0 0 {hb*(k+0.5)/steps:.4f}"{fr}/>')
+    c = p.band_rgba
+    rk = p.band_d / 2 if p.band_d else r2
+    g += (f'<geom class="pin" type="cylinder" size="{rk:.4f} {p.band_h/2:.4f}" pos="0 0 {hb + p.band_h/2:.4f}" '
+          f'rgba="{c[0]} {c[1]} {c[2]} 1"/>')
+    return (f'<body name="{name}" pos="{x:.4f} {y:.4f} 0.0005"><freejoint/>'
+            f'<inertial pos="0 0 {com:.5f}" mass="{p.mass:.5f}" diaginertia="{it:.4e} {it:.4e} {ia:.4e}"/>{g}</body>')
+
+
 def u_geometry(ws: WorldSpec):
     """U pusher in robot-body frame. Returns dict with back-face x, centre y, inner half width."""
     r = ws.ball.radius
     back_x = 0.052                      # front face of the U's back plate, from the axle
     half_in = r + 0.006                 # 6 mm play each side
     top = 2 * r * 0.8                   # covers the ball centre with margin
+    if ws.mount.tool == "sidecar":
+        # beside the right wheel (outer face at 89.1 mm) with 6 mm of air, the ball's centre on
+        # the axle line: turning on the spot then moves the U along its own axis, not sideways
+        y = -(0.0891 + 0.006 + 0.003 + half_in)
+        return dict(back_x=-r, y=y, half_in=half_in, top=top, arm_len=1.8 * r, ball_x=0.0, lip=0.025, lip_deg=30.0)
     if ws.mount.cam_z < 0.08:
         # keep the U below a low camera: a U wall just beside the lens hides a quarter of the image
         top = min(top, ws.mount.cam_z - 0.008)
@@ -283,8 +348,11 @@ def build_xml(ws: WorldSpec, tex_dir: str | None = None) -> str:
     rng = np.random.default_rng(ws.carpet_seed + 1000)
     gain = ws.light_gain
 
+    bat_robot = m.tool in ("bat", "sidecar")       # the ROBOTIS mesh robot
+    zoff = 0.0 if bat_robot else r      # the mesh robot's base frame is base_footprint itself
+
     def fp(z):  # footprint z -> body z
-        return z - r
+        return z - zoff
 
     # --- U pusher
     u = u_geometry(ws)
@@ -353,31 +421,15 @@ def build_xml(ws: WorldSpec, tex_dir: str | None = None) -> str:
     b = ws.ball
     mu_roll = ws.crr * b.radius
     qz = (math.cos(L.robot_yaw / 2), math.sin(L.robot_yaw / 2))
-    return f"""
-<mujoco model="turtlebowl">
-  <compiler angle="radian" autolimits="true"/>
-  <option timestep="{ws.timestep}" integrator="implicitfast" cone="elliptic" impratio="10"/>
-  <default>
-    <geom solref="0.004 1" solimp="0.95 0.99 0.001" friction="0.5 0.005 0.0001"/>
-    <default class="robot"><geom rgba="0.25 0.25 0.27 1"/></default>
-    <default class="pla"><geom friction="0.3 0.005 0.0001" rgba="0.95 0.75 0.1 1" solref="0.004 0.7"/></default>
-    <default class="pin"><geom rgba="{ws.pins.rgba[0]} {ws.pins.rgba[1]} {ws.pins.rgba[2]} 1" friction="0.6 0.005 0.0001" solref="0.004 0.6" condim="4"/></default>
-  </default>
-  <visual><global offwidth="1600" offheight="1200"/><map znear="0.0004" zfar="40"/><quality shadowsize="4096" offsamples="4"/>
-    <headlight ambient="{amb:.3f} {amb:.3f} {amb:.3f}" diffuse="0.12 0.12 0.12" specular="0 0 0"/></visual>
-  <asset>
-    <texture name="carpet" type="2d" file="{tex}"/>
-    <material name="carpet" texture="carpet" texrepeat="1.5 1.5" texuniform="true" specular="0.02" shininess="0.05"/>
-  </asset>
-  <worldbody>
-    {lights}
-    <!-- MuJoCo uses the larger friction of a geom pair, so the floor is kept low and each
-         object carries its own carpet friction (wheels, pins, ball). -->
-    <geom name="floor" type="plane" size="6 6 0.1" material="carpet" friction="0.3 0.002 0"/>
-    {room}
-    <camera name="overview" pos="1.0 -1.75 1.35" xyaxes="1 0 0 0 0.593 0.805" fovy="50"/>
-    <camera name="top" pos="1.0 0 3.2" xyaxes="1 0 0 0 1 0" fovy="45"/>
-    <body name="base" childclass="robot" pos="{L.robot_xy[0]} {L.robot_xy[1]} {r}" quat="{qz[0]:.6f} 0 0 {qz[1]:.6f}">
+    if bat_robot:
+        from . import tb3_model
+        if m.tool == "bat":
+            robot_assets, robot_xml = tb3_model.build(ws, cam_xml, ws.bat or tb3_model.BatSpec())
+        else:
+            robot_assets, robot_xml = tb3_model.build(ws, cam_xml + tb3_model.sidecar_xml(u, ws.u_mass), None)
+    else:
+        robot_assets = ""
+        robot_xml = f"""<body name="base" childclass="robot" pos="{L.robot_xy[0]} {L.robot_xy[1]} {r}" quat="{qz[0]:.6f} 0 0 {qz[1]:.6f}">
       <freejoint name="base_j"/>
       <geom name="base_mass" type="box" size="0.07 0.07 0.04" pos="-0.032 0 0.007" mass="{ws.robot_mass - 0.057 - 0.114:.3f}" contype="0" conaffinity="0" group="3"/>
       <geom name="chassis" type="box" size="0.070 0.070 0.0705" pos="-0.032 0 {fp(0.0805):.4f}" mass="0"/>
@@ -396,7 +448,34 @@ def build_xml(ws: WorldSpec, tex_dir: str | None = None) -> str:
         <joint name="wheel_r_j" type="hinge" axis="0 0 1" armature="0.005" damping="0.002"/>
         <geom name="wheel_r" type="cylinder" size="{r} 0.009" mass="0.0285" friction="{ws.wheel_friction} 0.005 0.0001" condim="6" rgba="0.08 0.08 0.08 1"/>
       </body>
-    </body>
+    </body>"""
+    gx, gy = math.sin(ws.slope[0]), math.sin(ws.slope[1])
+    grav = "" if not (gx or gy) else f' gravity="{9.81*gx:.5f} {9.81*gy:.5f} {-9.81*math.sqrt(max(0.0, 1-gx*gx-gy*gy)):.5f}"'
+    return f"""
+<mujoco model="turtlebowl">
+  <compiler angle="radian" autolimits="true"/>
+  <option timestep="{ws.timestep}" integrator="implicitfast" cone="elliptic" impratio="10"{grav}/>
+  <default>
+    <geom solref="0.004 1" solimp="0.95 0.99 0.001" friction="0.5 0.005 0.0001"/>
+    <default class="robot"><geom rgba="0.25 0.25 0.27 1"/></default>
+    <default class="pla"><geom friction="0.3 0.005 0.0001" rgba="0.95 0.75 0.1 1" solref="0.004 0.7"/></default>
+    <default class="pin"><geom rgba="{ws.pins.rgba[0]} {ws.pins.rgba[1]} {ws.pins.rgba[2]} 1" friction="0.6 0.005 0.0001" solref="0.004 0.6" condim="4"/></default>
+  </default>
+  <visual><global offwidth="1600" offheight="1200"/><map znear="0.0004" zfar="40"/><quality shadowsize="4096" offsamples="4"/>
+    <headlight ambient="{amb:.3f} {amb:.3f} {amb:.3f}" diffuse="0.12 0.12 0.12" specular="0 0 0"/></visual>
+  <asset>
+    <texture name="carpet" type="2d" file="{tex}"/>
+    <material name="carpet" texture="carpet" texrepeat="1.5 1.5" texuniform="true" specular="0.02" shininess="0.05"/>
+  {robot_assets}</asset>
+  <worldbody>
+    {lights}
+    <!-- MuJoCo uses the larger friction of a geom pair, so the floor is kept low and each
+         object carries its own carpet friction (wheels, pins, ball). -->
+    <geom name="floor" type="plane" size="6 6 0.1" material="carpet" friction="0.3 0.002 0"/>
+    {room}
+    <camera name="overview" pos="1.0 -1.75 1.35" xyaxes="1 0 0 0 0.593 0.805" fovy="50"/>
+    <camera name="top" pos="1.0 0 3.2" xyaxes="1 0 0 0 1 0" fovy="45"/>
+    {robot_xml}
     <body name="ball" pos="{L.ball_xy[0]:.4f} {L.ball_xy[1]:.4f} {b.radius + 0.0003:.4f}">
       <freejoint name="ball_j"/>
       <geom name="ball" type="sphere" size="{b.radius}" mass="{b.mass}" {'shellinertia="true"' if b.shell else ''}

@@ -2,6 +2,10 @@
 
 TurtleBot3 Burger bowling, built to run the **same workstation code** in sim and on the real robot.
 
+This file is the U pusher (`mode: push`, the default). The same nodes can instead swing the printed
+bat from `cad/bat` (`mode: bat`): see [README_BAT.md](README_BAT.md), which also compares the two and a
+side-carriage version of the U.
+
 ```
  Raspberry Pi (real)                         workstation (real AND sim)
  ─────────────────────                       ─────────────────────────────
@@ -35,7 +39,7 @@ ros2 launch turtlebowl sim_bowl.launch.py mount:=side_u seed:=3 video:=/tmp/run3
 ```
 
 One launch = one frame (two balls). It ends by itself once the referee has scored both balls.
-Useful arguments: `mount:=center_low|side_u|side_cam|high_cam`, `ball:=billiard|toy70`,
+Useful arguments: `mount:=center_low|side_u|side_cam|high_cam` (and `sidecar_u`, `bat`: README_BAT.md), `ball:=billiard|toy70`,
 `pins:=toy15|toy15_slim|paper15|tube10`, `crr:=0.05` (carpet), `release_gap:=0.025`,
 `pitch_err:=1.5` / `z_err:=0.01` (mis-measured camera mount), `latency_scale:=2` (worse Wi-Fi),
 `camera_info_mode:=default` (uncalibrated fx=fy=700 camera_info).

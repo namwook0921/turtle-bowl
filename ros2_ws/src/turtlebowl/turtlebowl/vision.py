@@ -34,6 +34,11 @@ class VisionParams:
     ball_radius: float = 0.0286
     ball_hsv: list = field(default_factory=lambda: [[7, 130, 70, 22, 255, 255]])   # orange; ranges (h,s,v lo, h,s,v hi); keep clear of the red pin bands (H 0-4)
     ball_min_area: int = 20
+    ball_offaxis: bool = False         # correct the ball's apparent size for where it is in the image: away
+                                       # from the image centre a sphere images as an ellipse, up to ~8 % larger.
+                                       # Off by default: the U pusher's stop_bias was tuned without it.
+    ball_r_bias_px: float = 0.0        # the colour mask reads the ball this many px too large (blur, JPEG);
+                                       # taken off the fitted radius before ranging. tools/bat_check_vision.py
     # pins
     pin_height: float = 0.15
     pin_width: float = 0.040           # widest diameter
@@ -152,7 +157,12 @@ class Vision:
         p = self.p
         d = self.ray(cx, cy)
         f = 0.5 * (self.K[0, 0] + self.K[1, 1])
-        alpha = math.atan(r / f)
+        r = max(r - p.ball_r_bias_px, 1.0)
+        if p.ball_offaxis:
+            cos_t = 1.0 / math.sqrt(1.0 + ((cx - self.K[0, 2]) / self.K[0, 0]) ** 2 + ((cy - self.K[1, 2]) / self.K[1, 1]) ** 2)
+            alpha = _sphere_half_angle(r / f, cos_t)
+        else:
+            alpha = math.atan(r / f)
         D = p.ball_radius / math.sin(alpha)                    # camera -> ball centre
         P = self.t + D * d
         rng = math.hypot(P[0], P[1])
@@ -294,6 +304,22 @@ class Vision:
                 cv2.putText(img, f"head {pdt.range:.2f}m {math.degrees(pdt.bearing):+.1f}", (int(pdt.u) - 50, int(pdt.extra.get("band_v", pdt.v)) - 10),
                             cv2.FONT_HERSHEY_SIMPLEX, 0.45, col, 1)
         return img
+
+
+def _sphere_half_angle(r_over_f, cos_t):
+    """Angular radius of a sphere whose image, centred cos_t off the optical axis, has a fitted
+    circle of radius r (in focal lengths). The image is an ellipse: semi-axes
+    sin(a)cos(a)/(cos^2 t - sin^2 a) along the radius from the image centre and
+    sin(a)/sqrt(cos^2 t - sin^2 a) across it; a circle fit returns about their mean."""
+    lo, hi = 0.0, math.asin(min(0.999, cos_t)) * 0.98
+    for _ in range(40):
+        a = 0.5 * (lo + hi)
+        s, den = math.sin(a), cos_t * cos_t - math.sin(a) ** 2
+        if 0.5 * (s * math.cos(a) / den + s / math.sqrt(den)) > r_over_f:
+            hi = a
+        else:
+            lo = a
+    return 0.5 * (lo + hi)
 
 
 def _circle_fit(pts):

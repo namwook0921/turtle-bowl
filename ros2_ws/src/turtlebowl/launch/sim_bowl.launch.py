@@ -1,6 +1,7 @@
 """Full pipeline in sim: the MuJoCo robot (stands in for the Pi's bringup + usb_cam) and
 the unchanged workstation nodes, talking over ROS topics with Wi-Fi-like delays.
   ros2 launch turtlebowl sim_bowl.launch.py mount:=side_u seed:=3 video:=/tmp/run.mp4
+  ros2 launch turtlebowl sim_bowl.launch.py mount:=bat ball:=hockey65 pins:=print95 seed:=3    (the bat)
 Ends (and shuts everything down) when the referee has scored the frame."""
 import json
 from launch import LaunchDescription
@@ -19,7 +20,10 @@ def setup(context):
     a = {k: LaunchConfiguration(k).perform(context) for k in ARGS}
     ws = presets.world(a["mount"], a["ball"], a["pins"], int(a["seed"]), float(a["crr"]), float(a["pin_spacing"]))
     perc, bowl = presets.node_params(ws, errors={"cam_pitch_up_deg": float(a["pitch_err"]), "cam_z": float(a["z_err"])})
-    bowl["release_gap"] = float(a["release_gap"])
+    if ws.mount.tool == "bat":
+        bowl["mode"] = "bat"                 # bowler_node then runs batgame.BatGame
+    else:
+        bowl["release_gap"] = float(a["release_gap"])
     sim = Node(package="turtlebowl", executable="sim_node", name="turtlebowl_sim", output="screen",
                parameters=[dict(mount=a["mount"], ball=a["ball"], pins=a["pins"], seed=int(a["seed"]),
                                 crr=float(a["crr"]), results=a["results"], video=a["video"],

@@ -71,11 +71,13 @@ class SimRobot:
         self.imu_bias = self.rng.normal(0, 0.002)      # rad/s gyro bias (yaw drift)
         self.imu_drift = 0.0
         # robot geoms (for "robot touched a pin" fouls)
-        self.robot_geoms = {g for g in range(m.ngeom) if m.geom_bodyid[g] in
-                            (self.base, m.body("wheel_l").id, m.body("wheel_r").id)}
+        # every body that moves with the base (wheels, and the bat's payload body)
+        root = m.body_rootid[self.base]
+        self.robot_geoms = {g for g in range(m.ngeom) if m.body_rootid[m.geom_bodyid[g]] == root}
         self.pin_geoms = {g: i for g in range(m.ngeom) for i, b in enumerate(self.pins) if m.geom_bodyid[g] == b}
         self.ball_geom = m.geom("ball").id
         self.fouls = 0
+        self.standing_fouls = 0
         # carpet nap: a slowly varying sideways push on the rolling ball. UNMEASURED.
         self.nap_force = 0.0
         # camera
@@ -169,6 +171,11 @@ class SimRobot:
             g1, g2 = c.geom1, c.geom2
             if (g1 in self.robot_geoms and g2 in self.pin_geoms) or (g2 in self.robot_geoms and g1 in self.pin_geoms):
                 self.fouls += 1
+                # the robot (or its bat) hitting a pin that is still standing is the real foul;
+                # a pin the ball knocked over rolling into the parked robot is not
+                pin = self.pins[self.pin_geoms[g1] if g1 in self.pin_geoms else self.pin_geoms[g2]]
+                if d.xmat[pin][8] > 0.94:          # tilted less than 20 deg
+                    self.standing_fouls += 1
                 return
 
     # ------------------------------------------------------------------ sensors

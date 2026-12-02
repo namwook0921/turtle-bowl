@@ -72,7 +72,11 @@ class SimNode(Node):
         self.ball_timeout = P("ball_timeout", 180.0)
         self.camera_info_mode = P("camera_info_mode", "true")   # true | default (fx=fy=700, centred, no dist)
         self.sim = SimRobot(ws, seed=self.seed)
-        self.ref = Referee(self.sim, ball_timeout=self.ball_timeout)
+        if ws.mount.tool == "bat":
+            from .sim.bat_setup import BatReferee
+            self.ref = BatReferee(self.sim, ball_timeout=max(self.ball_timeout, 240.0), seed=self.seed)
+        else:
+            self.ref = Referee(self.sim, ball_timeout=self.ball_timeout)
         self.rng = np.random.default_rng(self.seed + 99)
 
         rel = QoSProfile(depth=10, reliability=ReliabilityPolicy.RELIABLE, history=HistoryPolicy.KEEP_LAST)

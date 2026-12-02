@@ -29,7 +29,8 @@ class PerceptionNode(Node):
         p = VisionParams(
             cam_x=P("cam_x", d.cam_x), cam_y=P("cam_y", d.cam_y), cam_z=P("cam_z", d.cam_z),
             cam_pitch_up_deg=P("cam_pitch_up_deg", d.cam_pitch_up_deg), cam_roll_deg=P("cam_roll_deg", d.cam_roll_deg),
-            ball_radius=P("ball_radius", d.ball_radius),
+            ball_radius=P("ball_radius", d.ball_radius), ball_r_bias_px=P("ball_r_bias_px", d.ball_r_bias_px),
+            ball_offaxis=P("ball_offaxis", d.ball_offaxis),
             ball_hsv=[ball_hsv[i:i + 6] for i in range(0, len(ball_hsv), 6)],
             pin_height=P("pin_height", d.pin_height), pin_width=P("pin_width", d.pin_width),
             band_z=P("band_z", d.band_z), band_width=P("band_width", d.band_width),

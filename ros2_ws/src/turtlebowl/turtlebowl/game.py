@@ -56,6 +56,8 @@ class GameParams:
     max_balls: int = 2
     push_w_max: float = 0.5
     freeze_target_dist: float = 0.30   # stop updating the target from vision when closer than this
+    approach_min_x: float = 0.0        # steer onto the ball as if it were at least this far ahead (the side
+                                       # carriage catches the ball beside the robot, where bx goes to zero)
 
 
 class Track:
@@ -357,6 +359,12 @@ class Game:
             if t - self.t_state < p.dwell + 0.3:
                 return 0.0, 0.0
             T = self._target_pin(fresh_since=self.t_state)
+            if T is None:
+                # ball or pins are no longer known (a track was reset by a sighting that
+                # disagreed with it): look again instead of planning with nothing
+                self.scan_start_yaw = None
+                self._set("SEARCH")
+                return 0.0, 0.0
             R, h = self._staging_pose(T)
             lat = np.dot(np.array([x, y]) - R, np.array([-math.sin(h), math.cos(h)]))
             herr = abs(wrap(h - yaw))
@@ -390,7 +398,7 @@ class Game:
             if bx - p.ball_x_in_u < 0.01:
                 self._set("PUSH")
                 return p.v_approach, 0.0
-            err = math.atan2(by - p.u_y, bx)
+            err = math.atan2(by - p.u_y, max(bx, p.approach_min_x))
             v = p.v_approach if bx - p.ball_x_in_u > 0.06 else 0.08
             return v, float(np.clip(2.0 * err, -0.6, 0.6))
 
