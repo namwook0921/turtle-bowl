@@ -66,6 +66,11 @@ class RobotParams:
     attachment: str = "none"            # none | bat | pendulum
     bat_length: float = 0.25            # m from wheel-axis centre to tip
     bat_mass: float = 0.060             # kg (PLA/wood stick)
+    # Blade placement. Defaults keep the old 25 cm stick; the printed cad/bat bat is
+    # bat_length 0.35, bat_root 0.094, bat_face_x 0.010, bat_z 0.012-0.052, ~0.146 kg.
+    bat_root: float = 0.06              # m, inner end of the blade from the axle centre
+    bat_face_x: float = 0.010           # m, strike (+x) face ahead of the axle line
+    bat_z: tuple | None = None          # (bottom, top) of the blade above the floor; None = ball-centre +-2 cm
     pend_arm_len: float = 0.10          # m, hinge to ball-centre height
     pend_arm_mass: float = 0.010        # kg, the stick
     pend_head_mass: float = 0.020       # kg, the striking head
@@ -212,11 +217,12 @@ def build_xml(rp: RobotParams, sp: SceneParams, ball_xy=(0.3, 0.0),
     attach_act = ""
     if rp.attachment == "bat":
         # Stick out of the robot's -y side, centred at ball-centre height.
-        r0 = 0.06
+        r0 = rp.bat_root
         L = rp.bat_length
-        zc = sp.ball_radius - base_z
-        attach = (f'<geom name="bat" type="box" size="0.010 {(L-r0)/2:.4f} 0.020" '
-                  f'pos="0 {-(r0+(L-r0)/2):.4f} {zc:.4f}" mass="{rp.bat_mass}" '
+        z0, z1 = rp.bat_z if rp.bat_z else (sp.ball_radius - 0.020, sp.ball_radius + 0.020)
+        zc, hz = (z0 + z1) / 2 - base_z, (z1 - z0) / 2
+        attach = (f'<geom name="bat" type="box" size="0.010 {(L-r0)/2:.4f} {hz:.4f}" '
+                  f'pos="{rp.bat_face_x - 0.010:.4f} {-(r0+(L-r0)/2):.4f} {zc:.4f}" mass="{rp.bat_mass}" '
                   f'friction="0.4 0.005 0.0001" rgba="0.7 0.5 0.2 1"/>')
     elif rp.attachment == "pendulum":
         hz = sp.ball_radius + rp.pend_arm_len - base_z

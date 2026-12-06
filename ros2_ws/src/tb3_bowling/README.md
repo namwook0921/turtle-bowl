@@ -106,6 +106,39 @@ ros2 launch tb3_bowling real_bowling.launch.py mode:=ram perception:=cloud \
 ros2 topic pub --once /bowling/start std_msgs/msg/Empty
 ```
 
+## Bat demo: hit the ball, no pins (`bat_demo`)
+
+For the printed 35 cm bat in `cad/bat` (branch `bat-cad-and-tb3-mujoco-model`): bolted to the
+right side, tip 0.35 m from the axle centre, strike face 10 mm ahead of the axle line, blade
+12-52 mm off the floor. Only the ball is used (pin detection is off). The ball has to be in the
+camera view at start; it is hit along the line from the robot through the ball.
+
+What the robot does: ball fix -> backs up if the ball is closer than 47 cm -> drives to a point
+behind and to the left of the ball -> faces the ball, re-measures -> straight 35 cm run-in so the
+bat stops broadside 3 cm behind the ball, 26 cm out along the bat -> turns clockwise to look at
+the ball (bearing only) -> clockwise backswing until the bat is 150 deg behind the ball ->
+spins counter-clockwise at 2.84 rad/s through the ball and 60 deg past it -> stops.
+
+```bash
+ros2 launch tb3_bowling bat_demo.launch.py                  # use_odom:=false if /odom is unreliable
+ros2 topic pub -w 1 --once /bowling/start std_msgs/msg/Empty
+```
+
+Launch args: `image_topic` / `camera_info_topic` (default `/kiwi/...`), `use_odom`, `aim_deg`
+(+ = left of the start line), `launch_trim_deg`, `hit_r`, `w_swing`, `look`, `ball_radius`
+(0.033), `compressed`, `cmd_vel_stamped`.
+
+Calibrate `launch_trim_deg` (28 in the sim: the bat drags the ball round with it for a while, so
+it leaves ~24 deg left of the face normal). After a few swings: ball goes LEFT of the start
+line by A deg -> raise `launch_trim_deg` by A; right -> lower it.
+
+Sim (`python tools/bat_demo_test.py 12 [video_dir] [--no-odom]`, robot 0.35-0.9 m from a 66 mm
+57 g ball, ball anywhere in view, odom 1 % noise): 12/12 hit with odometry, direction error
++0.4 +- 1.8 deg; 12/12 with `--no-odom` (dead reckoning from the commands), +1.1 +- 1.0 deg.
+Ball leaves at ~0.9 m/s. Nothing touches the ball before the swing in any run.
+The sim's dead reckoning is optimistic: the sim wheels follow cmd_vel more closely than a real
+TB3 on carpet will.
+
 ## What needs retuning on the real robot (all in `config/real.yaml`)
 | what | why | how |
 |---|---|---|
