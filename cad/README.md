@@ -165,3 +165,43 @@ down from the knob to find the foot. `python pins/pin.py` rebuilds everything an
 Not printed or tried yet. Things to check on the first one: the cap wedges at the right depth
 (change `PLUG_UNDERSIZE`), the pin stands on your carpet without rocking (a larger `FOOT_D`
 is steadier and harder to knock down), and it weighs about 10.5 g.
+
+# Side-carriage U (`u/`)
+
+A funnel beside the robot's LEFT wheel for pushing the ball: the alternative to the bat, which is
+on the right, so both can be on the robot at once. One printed part,
+`u/out/stl_print/u_carriage.stl`, about 105 g of PLA (estimate: 1.6 mm walls, 20 % infill), plus
+two M3 screws and nuts. It is the sim's `sidecar_u` mount, drawn to a 65 mm ball (`BALL_D` in
+`u/u.py`).
+
+- **Clamp.** Z-jaws on the two free lug holes of the 3rd waffle plate on the left edge. The left
+  lugs are the right ones mirrored with the upper and lower halves swapped, so this clamp is not
+  the bat's clamp turned over: x = -44 is an UPPER lug here (screw up from below, nut on top of
+  the top jaw, a diamond hole in the bottom jaw for the head and the hex key) and x = -20 is a
+  LOWER lug (screw down from above, nut under the bottom jaw). The standoffs are at the same x
+  on both sides (-56 under the plate, -8 above it). A beam 85 to 109 mm above the floor runs out
+  behind the wheel, and a riser takes it down to the U. Nothing is under the beam except air
+  behind the tyre.
+- **U.** Inside width 77 mm (6 mm of play each side of the ball), 3 mm walls 52 mm tall, bottom
+  edge 4 mm above the floor. The ball's centre is on the wheel-axle line, so turning on the spot
+  moves the U along its own axis instead of sideways. The back plate is at x = -32.5 mm, the
+  walls reach 26 mm in front of the axle, and 25 mm lips flare out at 30 degrees to funnel the
+  ball in. Centre of the U: 136.6 mm out from the robot's centreline, on the left (+y).
+- **Clearances.** The U stays 6 mm from the tyre. Closest approach is 2.4 mm, where the lip on
+  the wheel side passes the front of the tyre.
+- **Print.** Rear face on the bed, so every feature is an extrusion upward and nothing needs
+  supports (the lips lean 30 degrees, well under the 45 degree limit). Footprint 105 x 139 mm,
+  99 mm tall.
+- **Tell the software.** `python u/u.py` writes `u/out/u_spec.json`; a test
+  (`test_sim_sidecar_u_matches_the_cad`) compares it with the sim's `u_geometry`. The sim's
+  `u_mass` default is 30 g, which is below the printed weight.
+
+```
+python u/u.py              # rebuild, write u/out/step, stl_print, stl_robot_frame
+python -I u/check_fit.py   # fit against the robot mesh, screws, ball position, printability
+python -I u/render.py      # u/out/renders/*.png
+```
+
+Not printed or tried yet. Check first: the clamp seats flat on the plate (the U hangs 100 mm
+out, so a loose clamp tilts it onto the carpet), the U is level with 4 mm under it, and the
+ball rolls in past the lips without catching. The side carriage is untuned in sim.
