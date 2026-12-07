@@ -7,3 +7,4 @@ ros2_ws/log/
 mask.png
 frame.png
 results/*/trajectories.json
+bowl_maps/

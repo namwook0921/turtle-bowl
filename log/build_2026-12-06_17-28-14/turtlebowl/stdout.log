@@ -1,0 +1,101 @@
+running egg_info
+creating ../../../build/turtlebowl/turtlebowl.egg-info
+writing ../../../build/turtlebowl/turtlebowl.egg-info/PKG-INFO
+writing dependency_links to ../../../build/turtlebowl/turtlebowl.egg-info/dependency_links.txt
+writing entry points to ../../../build/turtlebowl/turtlebowl.egg-info/entry_points.txt
+writing requirements to ../../../build/turtlebowl/turtlebowl.egg-info/requires.txt
+writing top-level names to ../../../build/turtlebowl/turtlebowl.egg-info/top_level.txt
+writing manifest file '../../../build/turtlebowl/turtlebowl.egg-info/SOURCES.txt'
+reading manifest file '../../../build/turtlebowl/turtlebowl.egg-info/SOURCES.txt'
+writing manifest file '../../../build/turtlebowl/turtlebowl.egg-info/SOURCES.txt'
+running build
+running build_py
+creating /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/turtlebowl/build
+creating /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/turtlebowl/build/lib
+creating /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/turtlebowl/build/lib/turtlebowl
+copying turtlebowl/local_map.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/turtlebowl/build/lib/turtlebowl
+copying turtlebowl/safety.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/turtlebowl/build/lib/turtlebowl
+copying turtlebowl/sim_node.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/turtlebowl/build/lib/turtlebowl
+copying turtlebowl/__init__.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/turtlebowl/build/lib/turtlebowl
+copying turtlebowl/perception_node.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/turtlebowl/build/lib/turtlebowl
+copying turtlebowl/red_pins.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/turtlebowl/build/lib/turtlebowl
+copying turtlebowl/shot.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/turtlebowl/build/lib/turtlebowl
+copying turtlebowl/bowler_node.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/turtlebowl/build/lib/turtlebowl
+copying turtlebowl/batgame.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/turtlebowl/build/lib/turtlebowl
+copying turtlebowl/rack.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/turtlebowl/build/lib/turtlebowl
+copying turtlebowl/safety_node.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/turtlebowl/build/lib/turtlebowl
+copying turtlebowl/bat_swing_node.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/turtlebowl/build/lib/turtlebowl
+copying turtlebowl/vision.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/turtlebowl/build/lib/turtlebowl
+copying turtlebowl/game.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/turtlebowl/build/lib/turtlebowl
+creating /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/turtlebowl/build/lib/turtlebowl/sim
+copying turtlebowl/sim/referee.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/turtlebowl/build/lib/turtlebowl/sim
+copying turtlebowl/sim/world.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/turtlebowl/build/lib/turtlebowl/sim
+copying turtlebowl/sim/presets.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/turtlebowl/build/lib/turtlebowl/sim
+copying turtlebowl/sim/__init__.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/turtlebowl/build/lib/turtlebowl/sim
+copying turtlebowl/sim/robot.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/turtlebowl/build/lib/turtlebowl/sim
+running install
+running install_lib
+creating /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/lib/python3.10/site-packages/turtlebowl
+copying /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/turtlebowl/build/lib/turtlebowl/shot.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/lib/python3.10/site-packages/turtlebowl
+copying /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/turtlebowl/build/lib/turtlebowl/rack.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/lib/python3.10/site-packages/turtlebowl
+copying /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/turtlebowl/build/lib/turtlebowl/vision.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/lib/python3.10/site-packages/turtlebowl
+copying /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/turtlebowl/build/lib/turtlebowl/safety_node.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/lib/python3.10/site-packages/turtlebowl
+copying /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/turtlebowl/build/lib/turtlebowl/perception_node.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/lib/python3.10/site-packages/turtlebowl
+copying /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/turtlebowl/build/lib/turtlebowl/red_pins.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/lib/python3.10/site-packages/turtlebowl
+copying /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/turtlebowl/build/lib/turtlebowl/batgame.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/lib/python3.10/site-packages/turtlebowl
+creating /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/lib/python3.10/site-packages/turtlebowl/sim
+copying /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/turtlebowl/build/lib/turtlebowl/sim/presets.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/lib/python3.10/site-packages/turtlebowl/sim
+copying /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/turtlebowl/build/lib/turtlebowl/sim/robot.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/lib/python3.10/site-packages/turtlebowl/sim
+copying /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/turtlebowl/build/lib/turtlebowl/sim/referee.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/lib/python3.10/site-packages/turtlebowl/sim
+copying /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/turtlebowl/build/lib/turtlebowl/sim/world.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/lib/python3.10/site-packages/turtlebowl/sim
+copying /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/turtlebowl/build/lib/turtlebowl/sim/__init__.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/lib/python3.10/site-packages/turtlebowl/sim
+copying /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/turtlebowl/build/lib/turtlebowl/bat_swing_node.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/lib/python3.10/site-packages/turtlebowl
+copying /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/turtlebowl/build/lib/turtlebowl/bowler_node.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/lib/python3.10/site-packages/turtlebowl
+copying /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/turtlebowl/build/lib/turtlebowl/game.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/lib/python3.10/site-packages/turtlebowl
+copying /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/turtlebowl/build/lib/turtlebowl/safety.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/lib/python3.10/site-packages/turtlebowl
+copying /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/turtlebowl/build/lib/turtlebowl/local_map.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/lib/python3.10/site-packages/turtlebowl
+copying /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/turtlebowl/build/lib/turtlebowl/sim_node.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/lib/python3.10/site-packages/turtlebowl
+copying /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/turtlebowl/build/lib/turtlebowl/__init__.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/lib/python3.10/site-packages/turtlebowl
+byte-compiling /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/lib/python3.10/site-packages/turtlebowl/shot.py to shot.cpython-310.pyc
+byte-compiling /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/lib/python3.10/site-packages/turtlebowl/rack.py to rack.cpython-310.pyc
+byte-compiling /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/lib/python3.10/site-packages/turtlebowl/vision.py to vision.cpython-310.pyc
+byte-compiling /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/lib/python3.10/site-packages/turtlebowl/safety_node.py to safety_node.cpython-310.pyc
+byte-compiling /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/lib/python3.10/site-packages/turtlebowl/perception_node.py to perception_node.cpython-310.pyc
+byte-compiling /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/lib/python3.10/site-packages/turtlebowl/red_pins.py to red_pins.cpython-310.pyc
+byte-compiling /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/lib/python3.10/site-packages/turtlebowl/batgame.py to batgame.cpython-310.pyc
+byte-compiling /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/lib/python3.10/site-packages/turtlebowl/sim/presets.py to presets.cpython-310.pyc
+byte-compiling /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/lib/python3.10/site-packages/turtlebowl/sim/robot.py to robot.cpython-310.pyc
+byte-compiling /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/lib/python3.10/site-packages/turtlebowl/sim/referee.py to referee.cpython-310.pyc
+byte-compiling /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/lib/python3.10/site-packages/turtlebowl/sim/world.py to world.cpython-310.pyc
+byte-compiling /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/lib/python3.10/site-packages/turtlebowl/sim/__init__.py to __init__.cpython-310.pyc
+byte-compiling /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/lib/python3.10/site-packages/turtlebowl/bat_swing_node.py to bat_swing_node.cpython-310.pyc
+byte-compiling /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/lib/python3.10/site-packages/turtlebowl/bowler_node.py to bowler_node.cpython-310.pyc
+byte-compiling /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/lib/python3.10/site-packages/turtlebowl/game.py to game.cpython-310.pyc
+byte-compiling /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/lib/python3.10/site-packages/turtlebowl/safety.py to safety.cpython-310.pyc
+byte-compiling /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/lib/python3.10/site-packages/turtlebowl/local_map.py to local_map.cpython-310.pyc
+byte-compiling /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/lib/python3.10/site-packages/turtlebowl/sim_node.py to sim_node.cpython-310.pyc
+byte-compiling /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/lib/python3.10/site-packages/turtlebowl/__init__.py to __init__.cpython-310.pyc
+running install_data
+creating /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/share/ament_index
+creating /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/share/ament_index/resource_index
+creating /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/share/ament_index/resource_index/packages
+copying resource/turtlebowl -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/share/ament_index/resource_index/packages
+copying package.xml -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/share/turtlebowl
+creating /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/share/turtlebowl/launch
+copying launch/sim_bowl.launch.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/share/turtlebowl/launch
+copying launch/view.launch.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/share/turtlebowl/launch
+copying launch/bowl.launch.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/share/turtlebowl/launch
+copying launch/bat.launch.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/share/turtlebowl/launch
+creating /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/share/turtlebowl/config
+copying config/robot.yaml -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/share/turtlebowl/config
+copying config/bat.yaml -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/share/turtlebowl/config
+copying config/view.rviz -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/share/turtlebowl/config
+running install_egg_info
+Copying ../../../build/turtlebowl/turtlebowl.egg-info to /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/lib/python3.10/site-packages/turtlebowl-0.1.0-py3.10.egg-info
+running install_scripts
+Installing bat_swing script to /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/lib/turtlebowl
+Installing bowler_node script to /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/lib/turtlebowl
+Installing perception_node script to /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/lib/turtlebowl
+Installing safety_node script to /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/lib/turtlebowl
+Installing sim_node script to /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/turtlebowl/lib/turtlebowl
+writing list of installed files to '/home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/turtlebowl/install.log'

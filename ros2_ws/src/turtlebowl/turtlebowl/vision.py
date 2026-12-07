@@ -21,6 +21,8 @@ from dataclasses import dataclass, field
 import cv2
 import numpy as np
 
+from .red_pins import RedPinDetector, RedPinParams, pick_target, red_blocks
+
 
 @dataclass
 class VisionParams:
@@ -44,6 +46,16 @@ class VisionParams:
     pin_v_min: int = 100
     pin_foot_tol_deg: float = 4.0      # allowed mismatch between foot angle and band-implied distance
     max_range: float = 3.5
+    # pin_mode "band": light pins with a coloured band (sim markers/toy pins);
+    # "solid": pins that are red all over (red cups), ranged from their full height (red_pins.py)
+    pin_mode: str = "band"
+    knob_height: float = 0.0           # solid mode: red knob above the rim (printed pins); 0 = no knob
+    knob_width: float = 0.0095
+    foot_width: float = 0.0136
+    pin_hsv: list = field(default_factory=lambda: [[0, 100, 50, 7, 255, 255], [172, 100, 50, 180, 255, 255]])
+    # coarse red blocks (a far rack, before single pins can be measured): looser than pin_hsv
+    block_hsv: list = field(default_factory=lambda: [[0, 70, 40, 9, 255, 255], [168, 70, 40, 180, 255, 255]])
+    block_min_area: int = 15
 
 
 @dataclass
@@ -91,6 +103,7 @@ class Vision:
             return
         self.K, self._D = K, D
         self._maps = None
+        self._red = None
         if np.any(np.abs(D) > 1e-9):
             self._maps = cv2.initUndistortRectifyMap(K, D, None, K, (width, height), cv2.CV_16SC2)
 
@@ -111,17 +124,51 @@ class Vision:
             bgr = cv2.remap(bgr, self._maps[0], self._maps[1], cv2.INTER_LINEAR)
         hsv = cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV)
         ball, bmask = self.detect_ball(hsv)
-        pins, pmask = self.detect_pins(hsv, bmask)
+        blocks = []
+        if self.p.pin_mode == "solid":
+            pins, pmask = self.detect_solid_pins(hsv, bmask, bgr)
+            blocks = red_blocks(self._red, hsv, self.p.block_hsv, self.p.block_min_area)
+        else:
+            pins, pmask = self.detect_pins(hsv, bmask)
         head = min(pins, key=lambda p: p.range) if pins else None
-        return dict(ball=ball, pins=pins, head=head, image=bgr, ball_mask=bmask, pin_mask=pmask)
+        # the pin to send the ball at: the front of the rack as seen from the ball
+        target = pick_target(pins, (ball.x, ball.y) if ball is not None else None)
+        return dict(ball=ball, pins=pins, head=head, target=target, blocks=blocks, image=bgr, ball_mask=bmask,
+                    pin_mask=pmask)
+
+    # ------------------------------------------------------------------ solid red pins
+    def detect_solid_pins(self, hsv, ball_mask, bgr=None):
+        p = self.p
+        if self._red is None:
+            self._red = RedPinDetector(RedPinParams(pin_height=p.pin_height, pin_width=p.pin_width, hsv=p.pin_hsv,
+                                                    knob_height=p.knob_height, knob_width=p.knob_width,
+                                                    foot_width=p.foot_width,
+                                                    foot_tol_deg=p.pin_foot_tol_deg, max_range=p.max_range),
+                                       self.K, self.R, self.t)
+        pins, mask, _ = self._red.detect(hsv, ball_mask, bgr)
+        out = [Detection(q.x, q.y, q.range, q.bearing, q.u, q.v_foot, q.v_foot - q.v_top,
+                         dict(how=q.how, band_v=q.v_top, width_px=q.width_px)) for q in pins]
+        return out, mask
 
     # ------------------------------------------------------------------ ball
     def detect_ball(self, hsv):
         p = self.p
-        mask = np.zeros(hsv.shape[:2], np.uint8)
-        for h0, s0, v0, h1, s1, v1 in p.ball_hsv:
-            mask |= cv2.inRange(hsv, (h0, s0, v0), (h1, s1, v1))
+        # the FIRST range finds the ball (saturated colour); further ranges (e.g. the washed-out pale top)
+        # only count within 1.35 ball radii of such a core, so pale background cannot merge with the ball
+        h0, s0, v0, h1, s1, v1 = p.ball_hsv[0]
+        mask = cv2.inRange(hsv, (h0, s0, v0), (h1, s1, v1))
         mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+        if len(p.ball_hsv) > 1:
+            pale = np.zeros(hsv.shape[:2], np.uint8)
+            for h0, s0, v0, h1, s1, v1 in p.ball_hsv[1:]:
+                pale |= cv2.inRange(hsv, (h0, s0, v0), (h1, s1, v1))
+            near = np.zeros_like(mask)
+            core_cnts, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+            for c in core_cnts:
+                if cv2.contourArea(c) >= p.ball_min_area:
+                    (ux, uy), r0 = cv2.minEnclosingCircle(c)
+                    cv2.circle(near, (int(round(ux)), int(round(uy))), int(1.35 * r0 + 3), 255, -1)
+            mask |= cv2.morphologyEx(pale & near, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
         mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
         cnts, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
         H, W = mask.shape
@@ -135,24 +182,51 @@ class Vision:
             trunc = bool(border.mean() > 0.05)
             fit = pts[~border] if trunc and (~border).sum() >= 8 else pts
             cx, cy, r = _circle_fit(fit)
+            # fit the ball's OUTER edge: drop outline points well inside the circle (a washed-out
+            # highlight cut from the mask, a hole at the rim, something in front) and refit
+            for _ in range(4):
+                if not np.isfinite(r) or len(fit) < 12:
+                    break
+                dist = np.hypot(fit[:, 0] - cx, fit[:, 1] - cy)
+                keep = dist > r - max(1.5, 0.04 * r)
+                if keep.all() or keep.sum() < 12:
+                    break
+                fit = fit[keep]
+                cx, cy, r = _circle_fit(fit)
             if not np.isfinite(r) or r < 2.5 or r > 2000:
                 continue
             fill = area / (math.pi * r * r)
             if not trunc and fill < 0.55:
                 continue
             score = area * (1.0 if not trunc else 0.5)
-            cands.append((score, cx, cy, r, trunc))
-        for _, cx, cy, r, trunc in sorted(cands, reverse=True):
-            det = self._ball_3d(cx, cy, r, trunc)
+            cands.append((score, cx, cy, r, trunc, fit))
+        for _, cx, cy, r, trunc, fit in sorted(cands, key=lambda c: -c[0]):
+            det = self._ball_3d(cx, cy, r, trunc, fit)
             if det is not None:
                 return det, mask
         return None, mask
 
-    def _ball_3d(self, cx, cy, r, trunc):
+    def _ball_3d(self, cx, cy, r, trunc, fit=None):
         p = self.p
-        d = self.ray(cx, cy)
-        f = 0.5 * (self.K[0, 0] + self.K[1, 1])
-        alpha = math.atan(r / f)
+        d, alpha = None, None
+        if fit is not None and len(fit) >= 8:
+            # exact for a sphere: the outline's rays form a circular cone around the ray to the
+            # centre. rays . a = cos(alpha) for every outline ray -> linear least squares in
+            # a / cos(alpha). (A circle fit in pixels reads the ellipse of an off-centre ball as
+            # too big, i.e. too close: ~4 cm at 0.5-1 m for this low, tilted camera.)
+            K = self.K
+            q = np.stack([(fit[:, 0] - K[0, 2]) / K[0, 0], (fit[:, 1] - K[1, 2]) / K[1, 1], np.ones(len(fit))], 1)
+            q /= np.linalg.norm(q, axis=1, keepdims=True)
+            a, *_ = np.linalg.lstsq(q, np.ones(len(q)), rcond=None)
+            n = np.linalg.norm(a)
+            if n > 1.0:
+                # contour points are the centres of the outermost ball pixels: half a pixel inside the edge
+                alpha = math.acos(1.0 / n) + 0.5 / K[0, 0]
+                d = self.R @ (a / n)
+        if d is None:
+            d = self.ray(cx, cy)
+            f = 0.5 * (self.K[0, 0] + self.K[1, 1])
+            alpha = math.atan(r / f)
         D = p.ball_radius / math.sin(alpha)                    # camera -> ball centre
         P = self.t + D * d
         rng = math.hypot(P[0], P[1])
@@ -287,8 +361,18 @@ class Vision:
             cv2.circle(img, (int(b.u), int(b.v)), int(max(b.size_px, 2)), (0, 255, 0), 2)
             cv2.putText(img, f"ball {b.range:.2f}m {math.degrees(b.bearing):+.0f}", (int(b.u) - 40, int(b.v) - int(b.size_px) - 6),
                         cv2.FONT_HERSHEY_SIMPLEX, 0.45, (0, 255, 0), 1)
+        for blk in res.get("blocks", []):           # coarse red blocks (used to drive toward far pins)
+            cv2.drawMarker(img, (int(blk["u"]), int(blk["v"])), (0, 140, 255), cv2.MARKER_TRIANGLE_UP, 14, 2)
+            cv2.putText(img, f"red block {blk['range']:.1f}m", (int(blk["u"]) - 40, int(blk["v"]) + 18),
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.42, (0, 140, 255), 1)
+        tg = res.get("target")
+        if tg is not None:
+            cv2.rectangle(img, (int(tg.u - tg.extra.get("width_px", 10) / 2) - 3, int(tg.extra.get("band_v", tg.v)) - 3),
+                          (int(tg.u + tg.extra.get("width_px", 10) / 2) + 3, int(tg.v) + 3), (0, 230, 255), 2)
+            cv2.putText(img, f"target {tg.range:.2f}m {math.degrees(tg.bearing):+.1f}",
+                        (int(tg.u) - 50, int(tg.v) + 16), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (0, 230, 255), 1)
         for k, pdt in enumerate(res["pins"]):
-            col = (0, 0, 255) if pdt is res["head"] else (255, 160, 0)
+            col = (255, 255, 255) if pdt is res["head"] else (255, 160, 0)   # white/blue: visible on red pins
             cv2.line(img, (int(pdt.u), int(pdt.v)), (int(pdt.u), int(pdt.extra.get("band_v", pdt.v))), col, 2)
             if pdt is res["head"]:
                 cv2.putText(img, f"head {pdt.range:.2f}m {math.degrees(pdt.bearing):+.1f}", (int(pdt.u) - 50, int(pdt.extra.get("band_v", pdt.v)) - 10),

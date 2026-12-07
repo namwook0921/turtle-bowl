@@ -1,0 +1,64 @@
+# Bowler parameters for the BAT on apple (batgame.py). Perception comes from robot.yaml.
+#   ros2 launch turtlebowl bat.launch.py robot:=apple ...
+# Ported from config/robot_bat.yaml on branch bat-cad-and-tb3-mujoco-model (Alok's sim tuning)
+# and changed for our ball and pins. MEASURE = ruler/scale, CALIBRATE = practice swings.
+bowler:
+  ros__parameters:
+    mode: simple                        # simple: look once, fix the map, drive in, swing (simplegame.py)
+                                        # bat: the full game with look / range / correct / retreat (batgame.py)
+    # --- ball: 2.8 in blue wiffle ball
+    ball_radius: 0.03556
+    ball_mass: 0.025                    # MEASURE (kitchen scale); only used by the planner's pin-collision model
+    ball_hollow: true
+    # --- pins: cad/pins at 68 %, body only (no cap). bat.launch.py capped:=true switches to the capped pin
+    pin_radius: 0.0102                  # rim radius
+    pin_height: 0.0564
+    pin_mass: 0.003                     # MEASURE
+    rack_spacing: 0.052                 # centre to centre, as you set the pins up
+    # --- bat: cad/bat (35 cm). MEASURE if yours differs
+    bat_tip_r: 0.35                     # wheel-axle centre to bat tip
+    bat_face_x: 0.01                    # strike face ahead of the axle line
+    bat_half_thick: 0.01
+    # --- aiming
+    strategy: nearest                   # nearest: aim at the pin nearest the ball (the front pin) |
+                                        # expected: the sim's physics planner | centroid: middle of the pins
+    rho_nominal: 0.335                  # robot centre -> ball centre at the swing: the ball meets the bat 1.5 cm in
+                                        # from the 35 cm tip (asked for 1-2 cm). The sim's table stopped at 0.285:
+                                        # the rows beyond are extrapolated, so CALIBRATE strike_trim_deg
+    rho_tol: 0.03                       # accept the look if the ball is 30.5 cm (3 cm inward) ...
+    rho_tol_out: 0.01                   # ... to 34.5 cm from the centre: it meets the bat 0.5-4.5 cm from the tip.
+                                        # Outside that, RANGE drives straight to 33.5 cm and looks again
+    # --- how the bat throws. CALIBRATE with `ros2 run turtlebowl bat_swing` (see the instructions).
+    #     These are the sim's numbers for a 65 mm 50 g hockey ball; ours is lighter and bigger.
+    #     Ball path in the tangent frame (x along the tangent at the ball, y to its left):
+    #     strike_y at each strike_x, one row per strike_rho (robot centre -> ball).
+    hook_correction: false              # false: aim the launch straight along ball -> front pin, so the bat is
+                                        # perpendicular to that line at impact (strike_y unused). true: the sim's left hook
+    strike_trim_deg: 0.0                # CALIBRATE FIRST: throws pass left of the aim point -> raise by atan(miss / distance)
+    strike_rho: [0.2262, 0.2457, 0.2652, 0.2849, 0.305, 0.325, 0.345]     # last three rows extrapolated (hit 1-2 cm from the tip)
+    strike_x: [0.04, 0.08, 0.12, 0.16, 0.2, 0.24, 0.28, 0.32, 0.36, 0.4, 0.44, 0.48, 0.52, 0.56, 0.6, 0.64, 0.68, 0.72, 0.76, 0.8]
+    strike_y: [0.0035, 0.0028, 0.0048, 0.0093, 0.0146, 0.0223, 0.0312, 0.0394, 0.0475, 0.057, 0.0643, 0.075, 0.0796, 0.083, 0.0863, 0.0894, 0.0924, 0.0953, 0.0986, 0.1007,
+               0.0039, 0.0035, 0.0057, 0.01, 0.0163, 0.0248, 0.0346, 0.0437, 0.0526, 0.063, 0.0713, 0.0828, 0.0884, 0.0929, 0.0973, 0.1015, 0.1056, 0.1096, 0.1135, 0.1172,
+               0.0042, 0.004, 0.0062, 0.0106, 0.0176, 0.027, 0.0376, 0.0474, 0.0572, 0.0685, 0.0776, 0.09, 0.0965, 0.1019, 0.1072, 0.1124, 0.1175, 0.1225, 0.1274, 0.1321,
+               0.0046, 0.0047, 0.0071, 0.0114, 0.0182, 0.0281, 0.0391, 0.0493, 0.0595, 0.0711, 0.0806, 0.0934, 0.1003, 0.1061, 0.1119, 0.1176, 0.1231, 0.1286, 0.134, 0.1393,
+               0.005, 0.0054, 0.008, 0.0122, 0.0188, 0.0292, 0.0406, 0.0512, 0.0618, 0.0738, 0.0837, 0.0969, 0.1042, 0.1104, 0.1167, 0.1229, 0.1288, 0.1348, 0.1407, 0.1466,
+               0.0054, 0.0061, 0.0089, 0.013, 0.0194, 0.0303, 0.0422, 0.0532, 0.0642, 0.0764, 0.0867, 0.1003, 0.108, 0.1146, 0.1215, 0.1282, 0.1345, 0.141, 0.1474, 0.154,
+               0.0058, 0.0068, 0.0098, 0.0138, 0.02, 0.0315, 0.0437, 0.0551, 0.0665, 0.079, 0.0898, 0.1038, 0.1119, 0.1189, 0.1262, 0.1335, 0.1402, 0.1472, 0.1541, 0.1613]
+    strike_v: [0.7222, 0.7737, 0.822, 0.8678, 0.91, 0.91, 0.91]     # m/s: sim's x 2.6/2.84, extrapolated rows capped at the tip speed (2.6 x 0.35)
+    strike_d_release: 0.176
+    crr: 0.05                           # CALIBRATE: carpet rolling resistance, from how far a throw rolls
+    # --- behaviour
+    use_look: true                      # turn to face the ball from close by and correct the stance before swinging
+    aim_tol: 0.04                       # accept the look if the predicted path passes within 4 cm of the aim point
+    address_gap: 0.10                   # bat face stops 10 cm behind the ball after the run-in (was 2 cm: the bat
+                                        # hit the ball when the far look read it a few cm long). The gap does
+                                        # not change the swing; LOOK + RANGE then set the distance from close by
+    v_run_in: 0.08                      # m/s, the straight drive-in (was 0.12): less coasting at the stop
+    w_look: 0.8                         # rad/s, turns near the ball
+    run_in: 0.75                        # straight drive into the stance; needs this much room behind the ball
+    backswing_deg: 150.0
+    follow_deg: 50.0
+    w_swing: 2.6                        # rad/s: the fastest spin apple follows (tools/spin_probe.py, Dec 6).
+                                        # 2.83 and 2.84 are ignored by its motors
+    max_balls: 2
+    min_pins: 2                         # pins that must be seen before planning the first ball (the ball often hides some)

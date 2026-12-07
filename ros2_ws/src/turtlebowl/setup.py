@@ -9,7 +9,7 @@ setup(
         ("share/ament_index/resource_index/packages", ["resource/turtlebowl"]),
         ("share/turtlebowl", ["package.xml"]),
         ("share/turtlebowl/launch", glob("launch/*.py")),
-        ("share/turtlebowl/config", glob("config/*.yaml")),
+        ("share/turtlebowl/config", glob("config/*.yaml") + glob("config/*.rviz")),
     ],
     install_requires=["setuptools"],
     zip_safe=True,
@@ -17,5 +17,7 @@ setup(
         "sim_node = turtlebowl.sim_node:main",
         "perception_node = turtlebowl.perception_node:main",
         "bowler_node = turtlebowl.bowler_node:main",
+        "bat_swing = turtlebowl.bat_swing_node:main",
+        "safety_node = turtlebowl.safety_node:main",
     ]},
 )

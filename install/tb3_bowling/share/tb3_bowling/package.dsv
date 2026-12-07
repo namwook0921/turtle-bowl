@@ -1,0 +1,6 @@
+source;share/tb3_bowling/hook/pythonpath.ps1
+source;share/tb3_bowling/hook/pythonpath.dsv
+source;share/tb3_bowling/hook/pythonpath.sh
+source;share/tb3_bowling/hook/ament_prefix_path.ps1
+source;share/tb3_bowling/hook/ament_prefix_path.dsv
+source;share/tb3_bowling/hook/ament_prefix_path.sh

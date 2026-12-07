@@ -1,0 +1,87 @@
+[0.913s] Invoking command in '/home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/ros2_ws/src/tb3_bowling': PYTHONPATH=/home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/tb3_bowling/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/tb3_bowling/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../../build/tb3_bowling build --build-base /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/tb3_bowling/build install --record /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/tb3_bowling/install.log --install-scripts $base/lib/tb3_bowling --single-version-externally-managed install_data
+[1.110s] running egg_info
+[1.113s] creating ../../../build/tb3_bowling/tb3_bowling.egg-info
+[1.115s] writing ../../../build/tb3_bowling/tb3_bowling.egg-info/PKG-INFO
+[1.120s] writing dependency_links to ../../../build/tb3_bowling/tb3_bowling.egg-info/dependency_links.txt
+[1.124s] writing entry points to ../../../build/tb3_bowling/tb3_bowling.egg-info/entry_points.txt
+[1.130s] writing requirements to ../../../build/tb3_bowling/tb3_bowling.egg-info/requires.txt
+[1.133s] writing top-level names to ../../../build/tb3_bowling/tb3_bowling.egg-info/top_level.txt
+[1.138s] writing manifest file '../../../build/tb3_bowling/tb3_bowling.egg-info/SOURCES.txt'
+[1.143s] reading manifest file '../../../build/tb3_bowling/tb3_bowling.egg-info/SOURCES.txt'
+[1.143s] writing manifest file '../../../build/tb3_bowling/tb3_bowling.egg-info/SOURCES.txt'
+[1.143s] running build
+[1.143s] running build_py
+[1.143s] creating /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/tb3_bowling/build
+[1.143s] creating /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/tb3_bowling/build/lib
+[1.151s] creating /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/tb3_bowling/build/lib/tb3_bowling
+[1.154s] copying tb3_bowling/perception_node.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/tb3_bowling/build/lib/tb3_bowling
+[1.154s] copying tb3_bowling/mujoco_bridge.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/tb3_bowling/build/lib/tb3_bowling
+[1.159s] copying tb3_bowling/ros_utils.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/tb3_bowling/build/lib/tb3_bowling
+[1.168s] copying tb3_bowling/bowler_node.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/tb3_bowling/build/lib/tb3_bowling
+[1.174s] copying tb3_bowling/__init__.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/tb3_bowling/build/lib/tb3_bowling
+[1.179s] copying tb3_bowling/ram_ball_node.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/tb3_bowling/build/lib/tb3_bowling
+[1.179s] creating /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/tb3_bowling/build/lib/tb3_bowling/sim
+[1.179s] copying tb3_bowling/sim/__init__.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/tb3_bowling/build/lib/tb3_bowling/sim
+[1.184s] copying tb3_bowling/sim/robot_sim.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/tb3_bowling/build/lib/tb3_bowling/sim
+[1.188s] copying tb3_bowling/sim/scene.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/tb3_bowling/build/lib/tb3_bowling/sim
+[1.196s] creating /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/tb3_bowling/build/lib/tb3_bowling/core
+[1.200s] copying tb3_bowling/core/pointcloud.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/tb3_bowling/build/lib/tb3_bowling/core
+[1.207s] copying tb3_bowling/core/ram_ball.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/tb3_bowling/build/lib/tb3_bowling/core
+[1.212s] copying tb3_bowling/core/__init__.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/tb3_bowling/build/lib/tb3_bowling/core
+[1.213s] copying tb3_bowling/core/planner.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/tb3_bowling/build/lib/tb3_bowling/core
+[1.213s] copying tb3_bowling/core/perception.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/tb3_bowling/build/lib/tb3_bowling/core
+[1.218s] running install
+[1.219s] running install_lib
+[1.221s] creating /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/tb3_bowling/lib/python3.10/site-packages/tb3_bowling
+[1.223s] copying /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/tb3_bowling/build/lib/tb3_bowling/mujoco_bridge.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/tb3_bowling/lib/python3.10/site-packages/tb3_bowling
+[1.229s] copying /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/tb3_bowling/build/lib/tb3_bowling/__init__.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/tb3_bowling/lib/python3.10/site-packages/tb3_bowling
+[1.238s] creating /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/tb3_bowling/lib/python3.10/site-packages/tb3_bowling/core
+[1.241s] copying /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/tb3_bowling/build/lib/tb3_bowling/core/pointcloud.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/tb3_bowling/lib/python3.10/site-packages/tb3_bowling/core
+[1.248s] copying /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/tb3_bowling/build/lib/tb3_bowling/core/planner.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/tb3_bowling/lib/python3.10/site-packages/tb3_bowling/core
+[1.253s] copying /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/tb3_bowling/build/lib/tb3_bowling/core/ram_ball.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/tb3_bowling/lib/python3.10/site-packages/tb3_bowling/core
+[1.255s] copying /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/tb3_bowling/build/lib/tb3_bowling/core/perception.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/tb3_bowling/lib/python3.10/site-packages/tb3_bowling/core
+[1.263s] copying /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/tb3_bowling/build/lib/tb3_bowling/core/__init__.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/tb3_bowling/lib/python3.10/site-packages/tb3_bowling/core
+[1.268s] copying /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/tb3_bowling/build/lib/tb3_bowling/ram_ball_node.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/tb3_bowling/lib/python3.10/site-packages/tb3_bowling
+[1.272s] copying /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/tb3_bowling/build/lib/tb3_bowling/ros_utils.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/tb3_bowling/lib/python3.10/site-packages/tb3_bowling
+[1.280s] copying /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/tb3_bowling/build/lib/tb3_bowling/bowler_node.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/tb3_bowling/lib/python3.10/site-packages/tb3_bowling
+[1.286s] creating /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/tb3_bowling/lib/python3.10/site-packages/tb3_bowling/sim
+[1.289s] copying /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/tb3_bowling/build/lib/tb3_bowling/sim/__init__.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/tb3_bowling/lib/python3.10/site-packages/tb3_bowling/sim
+[1.293s] copying /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/tb3_bowling/build/lib/tb3_bowling/sim/robot_sim.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/tb3_bowling/lib/python3.10/site-packages/tb3_bowling/sim
+[1.299s] copying /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/tb3_bowling/build/lib/tb3_bowling/sim/scene.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/tb3_bowling/lib/python3.10/site-packages/tb3_bowling/sim
+[1.305s] copying /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/tb3_bowling/build/lib/tb3_bowling/perception_node.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/tb3_bowling/lib/python3.10/site-packages/tb3_bowling
+[1.312s] byte-compiling /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/tb3_bowling/lib/python3.10/site-packages/tb3_bowling/mujoco_bridge.py to mujoco_bridge.cpython-310.pyc
+[1.322s] byte-compiling /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/tb3_bowling/lib/python3.10/site-packages/tb3_bowling/__init__.py to __init__.cpython-310.pyc
+[1.328s] byte-compiling /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/tb3_bowling/lib/python3.10/site-packages/tb3_bowling/core/pointcloud.py to pointcloud.cpython-310.pyc
+[1.340s] byte-compiling /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/tb3_bowling/lib/python3.10/site-packages/tb3_bowling/core/planner.py to planner.cpython-310.pyc
+[1.347s] byte-compiling /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/tb3_bowling/lib/python3.10/site-packages/tb3_bowling/core/ram_ball.py to ram_ball.cpython-310.pyc
+[1.355s] byte-compiling /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/tb3_bowling/lib/python3.10/site-packages/tb3_bowling/core/perception.py to perception.cpython-310.pyc
+[1.366s] byte-compiling /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/tb3_bowling/lib/python3.10/site-packages/tb3_bowling/core/__init__.py to __init__.cpython-310.pyc
+[1.370s] byte-compiling /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/tb3_bowling/lib/python3.10/site-packages/tb3_bowling/ram_ball_node.py to ram_ball_node.cpython-310.pyc
+[1.376s] byte-compiling /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/tb3_bowling/lib/python3.10/site-packages/tb3_bowling/ros_utils.py to ros_utils.cpython-310.pyc
+[1.385s] byte-compiling /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/tb3_bowling/lib/python3.10/site-packages/tb3_bowling/bowler_node.py to bowler_node.cpython-310.pyc
+[1.394s] byte-compiling /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/tb3_bowling/lib/python3.10/site-packages/tb3_bowling/sim/__init__.py to __init__.cpython-310.pyc
+[1.402s] byte-compiling /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/tb3_bowling/lib/python3.10/site-packages/tb3_bowling/sim/robot_sim.py to robot_sim.cpython-310.pyc
+[1.410s] byte-compiling /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/tb3_bowling/lib/python3.10/site-packages/tb3_bowling/sim/scene.py to scene.cpython-310.pyc
+[1.418s] byte-compiling /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/tb3_bowling/lib/python3.10/site-packages/tb3_bowling/perception_node.py to perception_node.cpython-310.pyc
+[1.425s] running install_data
+[1.425s] creating /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/tb3_bowling/share/ament_index
+[1.426s] creating /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/tb3_bowling/share/ament_index/resource_index
+[1.427s] creating /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/tb3_bowling/share/ament_index/resource_index/packages
+[1.431s] copying resource/tb3_bowling -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/tb3_bowling/share/ament_index/resource_index/packages
+[1.434s] copying package.xml -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/tb3_bowling/share/tb3_bowling
+[1.440s] creating /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/tb3_bowling/share/tb3_bowling/launch
+[1.444s] copying launch/real_bowling.launch.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/tb3_bowling/share/tb3_bowling/launch
+[1.448s] copying launch/sim_bowling.launch.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/tb3_bowling/share/tb3_bowling/launch
+[1.455s] copying launch/ram_ball.launch.py -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/tb3_bowling/share/tb3_bowling/launch
+[1.463s] creating /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/tb3_bowling/share/tb3_bowling/config
+[1.466s] copying config/sim.yaml -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/tb3_bowling/share/tb3_bowling/config
+[1.467s] copying config/real.yaml -> /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/tb3_bowling/share/tb3_bowling/config
+[1.473s] running install_egg_info
+[1.475s] Copying ../../../build/tb3_bowling/tb3_bowling.egg-info to /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/tb3_bowling/lib/python3.10/site-packages/tb3_bowling-0.1.0-py3.10.egg-info
+[1.519s] running install_scripts
+[1.541s] Installing bowler script to /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/tb3_bowling/lib/tb3_bowling
+[1.547s] Installing mujoco_bridge script to /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/tb3_bowling/lib/tb3_bowling
+[1.550s] Installing perception script to /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/tb3_bowling/lib/tb3_bowling
+[1.555s] Installing ram_ball script to /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/tb3_bowling/lib/tb3_bowling
+[1.560s] writing list of installed files to '/home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/tb3_bowling/install.log'
+[1.576s] Invoked command in '/home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/ros2_ws/src/tb3_bowling' returned '0': PYTHONPATH=/home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/tb3_bowling/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/install/tb3_bowling/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../../build/tb3_bowling build --build-base /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/tb3_bowling/build install --record /home/cc/ee106a/fa26/class/ee106a-ags/turtle-bowl/build/tb3_bowling/install.log --install-scripts $base/lib/tb3_bowling --single-version-externally-managed install_data

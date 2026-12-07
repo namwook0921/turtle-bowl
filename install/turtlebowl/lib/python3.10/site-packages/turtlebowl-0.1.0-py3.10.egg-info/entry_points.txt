@@ -1,0 +1,7 @@
+[console_scripts]
+bat_swing = turtlebowl.bat_swing_node:main
+bowler_node = turtlebowl.bowler_node:main
+perception_node = turtlebowl.perception_node:main
+safety_node = turtlebowl.safety_node:main
+sim_node = turtlebowl.sim_node:main
+

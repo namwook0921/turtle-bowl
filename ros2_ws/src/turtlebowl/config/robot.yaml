@@ -4,18 +4,29 @@
 # x forward, y left).
 bowl_perception:
   ros__parameters:
-    compressed: true                    # subscribe to image_raw/compressed (raw 640x480 over Wi-Fi is ~220 Mbit/s at 30 fps)
-    image_topic: /image_raw/compressed  # /<ROBOT>/image_raw/compressed on namespaced robots (Lab 4)
-    camera_info_topic: /camera_info     # /<ROBOT>/camera_info
-    cam_x: 0.044                        # MEASURE: lens, forward of the axle
+    compressed: false                   # apple publishes raw /apple/image_raw only (~7 Hz over Wi-Fi)
+    image_topic: /apple/image_raw       # view/bat launch set these from robot:= (default apple)
+    camera_info_topic: /apple/camera_info
+    cam_x: 0.09                         # measured on apple (Dec 6): lens 9 cm forward of the wheel axle
     cam_y: 0.0                          # MEASURE: lens, left of centre
-    cam_z: 0.045                        # MEASURE: lens height above the floor
-    cam_pitch_up_deg: 8.12              # MEASURE (Lab 4 staff value for the old mount); ranging is insensitive to it
+    cam_z: 0.058                        # measured on apple (Dec 6): 2.5 cm above the axle, which is 3.3 cm up (wheel radius)
+    cam_pitch_up_deg: 8.12              # MEASURE (Lab 4 staff value). A lab photo fit ~12-13 deg; size-based ranging is
+                                        # insensitive to it, but the floor-contact checks need it within ~4 deg
+    calibration_file: "~/turtle-bowl/lab_ref/calibration/calibration.json"   # apple's Lab 6 calibration; "" = trust camera_info (fx=700 placeholder)
     cam_roll_deg: -0.17
-    ball_radius: 0.0286                 # MEASURE: 2 1/4in pool ball
-    ball_hsv: [7, 130, 70, 22, 255, 255]          # orange; TUNE on a real frame under the room lights
-    pin_height: 0.15                    # MEASURE
-    pin_width: 0.040                    # MEASURE: widest diameter
+    ball_radius: 0.03556                # blue wiffle ball, 2.8 in diameter (range scales with it)
+    ball_hsv: [98, 90, 40, 124, 255, 255,         # saturated blue (H 104-117); the blue shirt in the photo is rejected by the floor check
+               95, 25, 130, 125, 255, 255]        # + pale blue: the ceiling lights wash out the ball's top (S 30-80, V 240+);
+                                                  # without it the top third was cut off and the ball read ~6% too far
+    pin_mode: solid                     # all-red printed pins (red_pins.py); "band" = light pins with a red band (sim)
+    pin_hsv: [0, 100, 50, 7, 255, 255, 172, 100, 50, 180, 255, 255]   # red; lab photo: pins H -5..+7, orange cart H 10-19
+    # printed pins: cad/pins/pin.py (branch bat-cad-and-tb3-mujoco-model) at 68 % scale, all red.
+    # On apple (Dec 6) the pins have NO knob (flat tops: body only), so knob_height is 0.
+    pin_height: 0.0564                  # MEASURE: floor to the top. Body only = 83 mm x 0.68. Pin range scales with it
+    pin_width: 0.017                    # visible width, used to split touching pins: body tapers 13.6 mm (foot) -> 20.4 mm (rim)
+    knob_height: 0.0                    # 0 = no knob. With the red cap in: 0.0082 and pin_height 0.0646
+    knob_width: 0.0095                  # knob diameter (14 mm x 0.68), only used when knob_height > 0
+    foot_width: 0.0136                  # foot diameter (20 mm x 0.68)
     band_z: 0.100                       # MEASURE: height of the coloured band's centre
     band_width: 0.0194                  # MEASURE: band diameter
     band_hsv: [0, 110, 60, 4, 255, 255, 172, 110, 60, 180, 255, 255]   # red bands; TUNE
@@ -23,7 +34,7 @@ bowler:
   ros__parameters:
     ball_x_in_u: 0.0806                 # MEASURE: ball centre when it sits against the U's back plate
     u_y: 0.045                          # MEASURE: U centre line, left of the robot centre
-    ball_radius: 0.0286
-    pin_radius: 0.020
+    ball_radius: 0.03556                # = perception ball_radius
+    pin_radius: 0.0102                  # rim radius (20.4 mm / 2)
     release_gap: 0.025                  # TUNE on the carpet: how short of the pin to stop
     stop_bias: 0.015                    # CALIBRATE: drive at a pin, measure the real stop gap, adjust
