@@ -1,7 +1,7 @@
 # Deploying TurtleBowl (bat) on the real TurtleBot3
 
 For: TurtleBot3 Burger with the printed bat (`cad/bat`) on the right and, optionally, the U (`cad/u`)
-on the left; a blue light ball; red pins printed at 68.5 % of the CAD (65 mm tall). Everything below was written
+on the left; a blue light ball; red pins (all red, no knob) printed at 68.5 % of the CAD (65 mm tall). Everything below was written
 and tested in simulation and on saved images. **No ROS node has run on a robot yet**, so the first
 session is a shake-down: go in order, and stop at the first step that does not behave.
 
@@ -15,16 +15,17 @@ Two computers:
 | What | Where it goes | How |
 |---|---|---|
 | Ball mass (g) (diameter is measured: 2.8 in = 71.1 mm; it is a wiffle ball, estimated 28 g) | `ball_mass` (and `ball_radius` if you re-measure) | kitchen scale; calipers to re-check the diameter. Then `python tools/bat_make_config.py --ball-d MM --ball-mass G` rewrites `config/robot_bat.yaml` (keep a copy if you edited it by hand) |
-| One pin: height, knob diameter, knob height, mass | `pin_height`, `band_width`, `band_z`, `pin_mass` | defaults are 68.5 % of the CAD (65.1 / 9.6 / 61.0 mm, 3.4 g). **Weigh and measure one printed pin** |
+| One pin: height, width at the top, mass | `pin_height`, `band_width` (= the width at the top, 21 mm), `pin_mass` | defaults are 68.5 % of the CAD (65.1 mm, 21 mm, 3.4 g). Calipers on one pin; weigh it if you can |
 | Rack spacing (centre to centre) | `rack_spacing` | whatever you set the pins up at; default 52 mm (0.685 x 76) |
 | Camera: lens position and height | `cam_x`, `cam_y`, `cam_z` | tape measure from the wheel axle line, the robot's centre line and the floor |
 | Bat blade 12 mm off the floor | | check along the whole blade, on the carpet you will play on |
 
-Pins printed **all red** (no white body)? Generate the config with `python tools/bat_make_config.py --pins print685_red`:
-it sets `pin_solid: true`, which finds each pin from its whole red silhouette instead of a small knob. The default
-(`print685`) is a white body with a red knob and sets `pin_scaled: true`. In sim the detector finds about 75 to 80 % of the pins
-that are not hidden behind another, out to 1.4 m (knob pins) or 1.3 m (all-red pins, about 50 % at 1.5 m), so **set the rack up
-within 1.3 m of where the robot looks at it**. Hidden pins are not reported by design; the rack fit fills them in.
+The pins are **all red with no knob**, so the detector (`pin_solid: true`, already set in `config/robot_bat.yaml`) finds each pin from its red
+silhouette: the top edge and the foot give the range. This is harder than a knob on a white body (`--pins print685`, `pin_scaled: true`).
+In sim it finds about 75 to 85 % of the nearest pin and roughly half of the other pins that are not hidden behind another (range median 1 cm),
+and the rack fit succeeds in about 70 % of views, with fewer detections beyond 1.4 m. So: **set the rack up within about 1.2 m of where the robot
+looks at it**, keep the lighting even, and expect the robot to look from a second place when the first view is not enough. Pins hidden behind
+others are not reported by design; the rack fit fills them in.
 
 Fasteners and printing: `cad/README.md`. Mount the bat (two lug screws on the right plate edge) and
 keep a 35 cm circle around the robot clear: the bat sweeps all of it.
@@ -75,7 +76,7 @@ python tools/check_frames.py frames --params src/turtlebowl/config/robot_bat.yam
 ```
 
 Edit `ball_hsv` / `band_hsv` in the yaml until the ball is the only thing in the ball mask and every
-pin knob (or whole pin, with `pin_solid`) is in the pin mask, then rerun `check_frames.py` and look at
+pin (the whole red silhouette) is in the pin mask, then rerun `check_frames.py` and look at
 `frames/annotated/*.jpg` (picture on top, the two masks below). Two things to watch for: blue things
 that are not the ball (a jacket, a monitor) and the red of anything else in the room.
 
@@ -89,7 +90,7 @@ and put the printed `ball_r_bias_px` in the yaml. Then check the geometry with t
 the same distances with the ball at the left and right edges of the picture**. Ranges should agree within about 1.5 cm and bearings
 within 1 degree. Errors that grow toward the edges mean the lens model is wrong: recalibrate with a checkerboard held in
 all parts of the image, especially the bottom third. Then one pin at 0.60 m: the range should be within about 1.5 cm;
-if not, change `pin_width` (the detector adds half of it to the range to reach the pin's axis; it was fitted in sim, so correct it first), then check `band_z` (knob height) and `cam_z`. One pixel of foot position is 3 to 5 cm of range at 1.2 to 1.5 m: do not expect better than that far out.
+if not, change `pin_width` (the detector adds half of it to the range to reach the pin's axis; it was fitted in sim, so correct it first), then check `pin_height` and `cam_z`. One pixel of foot position is 3 to 5 cm of range at 1.2 to 1.5 m: do not expect better than that far out.
 
 ## 4. How the bat throws (the step that decides whether it hits anything)
 
@@ -134,7 +135,7 @@ Options of `bat_real.launch.py`: `params_file`, `speed_scale`, `record`, `use_sa
 | `preflight`: no camera frames | usb_cam not running on the Pi, wrong `ROS_DOMAIN_ID`, firewall (DDS needs multicast on the Wi-Fi) |
 | preflight: frame age > 0.5 s | clocks differ between Pi and workstation, or Wi-Fi is saturated: use `compressed: true` (default) |
 | robot spins and never finds the ball | `ball_hsv` too tight under these lights: `check_frames.py` on a frame |
-| it finds some pins but plans nothing | fewer than `min_pins` (3) knobs detected: pin mask in `check_frames.py`; move the rack closer (under 1.2 m) |
+| it finds some pins but plans nothing | fewer than `min_pins` (3) pins detected: pin mask in `check_frames.py`; move the rack closer (under 1.2 m) |
 | ball is hit but passes left or right of the pins | `strike_trim_deg` (step 4) |
 | ball stops short of the pins | `crr`; or a slower swing than the table says: redo `strike_v` from a practice swing |
 | robot refuses shots ("no stance") | ball closer than 0.33 m to the pins, or a wall within 0.37 m: the bat needs the clear circle |
@@ -144,4 +145,4 @@ Options of `bat_real.launch.py`: `params_file`, `speed_scale`, `record`, `use_sa
 
 - Nothing here has run on the robot. The ROS nodes have never been launched (no ROS on the dev machine).
 - Ball mass, diameter, the carpet's rolling resistance, real pin friction: assumed. Sections 0, 3, 4 are the measurements.
-- A 68.5 % pin has a knob under 10 mm wide: at 1.2 m it is about 5 pixels. Pin detection in sim is 75 to 80 % recall of visible pins; the real webcam's focus, exposure and the real carpet will change it. Section 3 is where you find out.
+- All-red pins are the hardest case for the detector: in sim it finds about half of the pins that are not hidden, and the nearest pin 75 to 85 % of the time. The real webcam's focus, exposure, the real carpet and the lighting will change this. Section 3 is where you find out. If it is too weak, the quickest fixes are a closer rack, even lighting, and (if you can) a white card behind the pins.

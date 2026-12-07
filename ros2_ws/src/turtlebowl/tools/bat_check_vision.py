@@ -2,7 +2,7 @@
 distortion, noise) from random poses, with a deliberately mis-measured camera mount.
 
 usage: python tools/bat_check_vision.py [n] [pitch_err_deg] [z_err_m] [out_dir]
-env:   BALL (hockey65|blue71|...), PINS (print95|print685|print685_red|...),
+env:   SPACING (rack spacing in m, default the pin preset's), BALL (hockey65|blue71|...), PINS (print95|print685|print685_red|...),
        VP='{"pin_solid": true}' extra VisionParams overrides (JSON), e.g. the ones the real robot's yaml sets.
 The blue ball gets its hsv range as in sim/presets.py; print685_red is evaluated with pin_solid on.
 """
@@ -43,7 +43,7 @@ def main():
     n_head = n_head_hit = n_clear = n_clear_hit = n_precise = 0
     n_ball_vis = n_ball = n_pins_seen = n_pins_vis = n_false = n_rack = 0
     for k in range(n):
-        ws = bat_world(ball_name, pins_name, seed=k)
+        ws = bat_world(ball_name, pins_name, seed=k, spacing=float(os.environ.get("SPACING", -1)))
         lay = ws.layout
         if os.environ.get("FX"):          # try another focal length (px at 640x480; the sim's calibrated webcam has 663)
             ws.camera = replace(ws.camera, fx=float(os.environ["FX"]), fy=float(os.environ["FX"]))

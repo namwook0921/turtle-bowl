@@ -37,7 +37,7 @@ def test_make_config_writes_a_complete_yaml_for_the_blue_ball_and_small_pins(tmp
     assert abs(p["pin_height"] - 0.065075) < 1e-5 and abs(g["pin_height"] - 0.065075) < 1e-5
     assert abs(g["rack_spacing"] - 0.05206) < 1e-5 and g["mode"] == "bat"
     assert len(g["strike_y"]) == len(g["strike_rho"]) * len(g["strike_x"])
-    assert p["pin_solid"] is False
+    assert p["pin_solid"] is True and p["pin_scaled"] is False
 
 
 def test_checked_in_config_matches_the_generator():

@@ -1,10 +1,10 @@
 """Write config/robot_bat.yaml: the workstation parameters for the bat on the REAL robot,
 filled with the sim's values (the bat and pin CAD, the launch table from config/strike_*.json).
 
-  python tools/bat_make_config.py [--ball blue71] [--pins print685] [--ball-d MM] [--ball-mass G]
+  python tools/bat_make_config.py [--ball blue71] [--pins print685_red] [--ball-d MM] [--ball-mass G]
                                   [--spacing MM] [--out config/robot_bat.yaml]
-      ball: blue71 (default: the blue light ball) | hockey65 | billiard      pins: print685 (default: the 68.5 % pins,
-      white body red knob) | print685_red (68.5 % pins printed all red) | print95 (the full-size printed pins)
+      ball: blue71 (default: the blue light ball) | hockey65 | billiard      pins: print685_red (default: the 68.5 % pins,
+      red all over, no knob) | print685 (white body with a red knob) | print95 (the full-size printed pins)
       --ball-d / --ball-mass: your measured ball (the launch table is still the nearest sim ball's)
 
 Every MEASURE / CALIBRATE line in the result needs doing on the robot before it is trusted.
@@ -28,7 +28,7 @@ def fl(v):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--ball", default="blue71")
-    ap.add_argument("--pins", default="print685")
+    ap.add_argument("--pins", default="print685_red")
     ap.add_argument("--ball-d", type=float, default=0.0, help="measured ball diameter, mm")
     ap.add_argument("--ball-mass", type=float, default=0.0, help="measured ball mass, g")
     ap.add_argument("--spacing", type=float, default=0.0, help="rack centre-to-centre, mm (default: the pin preset's)")
@@ -73,10 +73,10 @@ bowl_perception:
     pin_height: {perc['pin_height']:.5g}                   # MEASURE
     pin_width: {perc['pin_width']:.5g}                     # the detector adds half of this to the range to reach the pin's axis. Fitted in sim: CALIBRATE with a pin at a taped 0.60 m
     band_z: {perc['band_z']:.5g}                       # MEASURE: height of the red knob's centre
-    band_width: {perc['band_width']:.5g}                   # MEASURE: knob diameter
+    band_width: {perc['band_width']:.5g}                   # MEASURE: knob diameter (pin_solid: the pin's width at the top)
     band_hsv: {RED_HSV}   # red; TUNE
     pin_scaled: {str(scaled).lower()}                   # small white pins with a red knob under 10 mm: size limits follow the knob's expected pixel size
-    pin_solid: {str(solid).lower()}                    # true: the whole pin is red (pins printed all red), not a red knob on a white body
+    pin_solid: {str(solid).lower()}                    # true: the whole pin is red (no knob, no white body); the detector finds each pin from its red silhouette
 bowler:
   ros__parameters:
     mode: bat                           # batgame.BatGame instead of the U pusher's game.Game

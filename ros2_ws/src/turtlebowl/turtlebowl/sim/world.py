@@ -125,12 +125,13 @@ def scaled_pin(base: PinSpec, k: float, name: str, rgba=None, note: str = "") ->
 
 
 # The user's real pins: the printed pin at 68.5 % (65.1 mm, 3.4 g, red knob 9.6 mm), white body with a red knob,
-# or printed all red. Rack spacing 0.685 x 76 mm = 52 mm.
+# (a variant with a red knob on a white body is `print685`), or all red with no knob (`print685_red`, the real ones). Rack spacing 0.685 x 76 mm = 52 mm.
 PIN_SCALE = 0.685
 PINS["print685"] = scaled_pin(PINS["print95"], PIN_SCALE, "print685",
                               note="printed top-heavy pin scaled to 68.5 % (65 mm, 3.4 g), red knob")
-PINS["print685_red"] = scaled_pin(PINS["print95"], PIN_SCALE, "print685_red", rgba=(0.85, 0.10, 0.10, 1.0),
-                                  note="68.5 % printed pin, red all over")
+# The user's pins have NO knob: a plain red pin (the cap is the same width as the top of the body).
+PINS["print685_red"] = replace(scaled_pin(PINS["print95"], PIN_SCALE, "print685_red", rgba=(0.85, 0.10, 0.10, 1.0),
+                                          note="68.5 % printed pin, red all over, no knob"), band_d=0.0)
 
 
 @dataclass(frozen=True)

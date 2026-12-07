@@ -96,7 +96,7 @@ def pin_perception(pn) -> dict:
     if pn.height >= 0.08:
         return {}
     if pn.rgba[0] > 0.6 and pn.rgba[1] < 0.3:     # red body
-        return dict(pin_solid=True, pin_width=0.035)
+        return dict(pin_solid=True, pin_width=0.055, pin_knob_h=0.004)    # no knob: the flat top of the pin is the 'knob'
     return dict(pin_scaled=True, pin_width=0.009)
 
 

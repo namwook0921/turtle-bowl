@@ -1,5 +1,5 @@
 # Workstation-side parameters for the REAL robot with the BAT (cad/bat), the printed pins
-# (cad/pins, printed top-heavy pin scaled to 68.5 % (65 mm, 3.4 g), red knob) and a 71 mm (2.8 in) blue plastic wiffle ball, ~28 g (estimated).
+# (cad/pins, 68.5 % printed pin, red all over, no knob) and a 71 mm (2.8 in) blue plastic wiffle ball, ~28 g (estimated).
 # Written by tools/bat_make_config.py from the sim's values. Every MEASURE line needs a tape
 # measure or a scale; CALIBRATE lines need the procedure in README.md ("On the real robot").
 # Positions are in base_footprint (floor point under the wheel axle, x forward, y left).
@@ -19,12 +19,12 @@ bowl_perception:
     ball_r_bias_px: -0.6                # CALIBRATE: ball at a taped 0.50 m from the lens; change until it reads 0.50
     ball_hsv: [100, 120, 50, 130, 255, 255]          # blue; TUNE on a real frame under the room lights (tools/hsv_tune.py)
     pin_height: 0.065075                   # MEASURE
-    pin_width: 0.009                     # the detector adds half of this to the range to reach the pin's axis. Fitted in sim: CALIBRATE with a pin at a taped 0.60 m
+    pin_width: 0.055                     # the detector adds half of this to the range to reach the pin's axis. Fitted in sim: CALIBRATE with a pin at a taped 0.60 m
     band_z: 0.060965                       # MEASURE: height of the red knob's centre
-    band_width: 0.00959                   # MEASURE: knob diameter
+    band_width: 0.02115                   # MEASURE: knob diameter (pin_solid: the pin's width at the top)
     band_hsv: [0, 110, 60, 4, 255, 255, 172, 110, 60, 180, 255, 255]   # red; TUNE
-    pin_scaled: true                   # small white pins with a red knob under 10 mm: size limits follow the knob's expected pixel size
-    pin_solid: false                    # true: the whole pin is red (pins printed all red), not a red knob on a white body
+    pin_scaled: false                   # small white pins with a red knob under 10 mm: size limits follow the knob's expected pixel size
+    pin_solid: true                    # true: the whole pin is red (no knob, no white body); the detector finds each pin from its red silhouette
 bowler:
   ros__parameters:
     mode: bat                           # batgame.BatGame instead of the U pusher's game.Game
