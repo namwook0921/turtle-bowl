@@ -55,6 +55,10 @@ BALLS = {
     # light enough to leave the bat at ~0.95 m/s. Mass and Crr UNMEASURED.
     "hockey65": BallSpec("hockey65", 0.0325, 0.050, True, (0.03, 0.065), (1.0, 0.42, 0.05, 1.0),
                          "65 mm orange street hockey ball, ~50 g"),
+    # The user's real ball: blue, light (hollow plastic). Diameter and mass are ASSUMED (65 mm,
+    # 30 g): measure the real ones and rerun tools/bat_make_config.py --ball-d / --ball-mass.
+    "blue65": BallSpec("blue65", 0.0325, 0.030, True, (0.03, 0.07), (0.10, 0.30, 0.90, 1.0),
+                       "65 mm blue light plastic ball, ~30 g (assumed)"),
 }
 
 
@@ -111,6 +115,23 @@ PINS = {
 }
 
 
+def scaled_pin(base: PinSpec, k: float, name: str, rgba=None, note: str = "") -> PinSpec:
+    """The printed pin scaled by k in all three directions: lengths x k, masses x k^3."""
+    return replace(base, name=name, height=base.height * k, width=base.width * k, mass=base.mass * k ** 3,
+                   spacing=base.spacing * k, base_r=base.base_r * k, band_z=base.band_z * k, band_h=base.band_h * k,
+                   cap_mass=base.cap_mass * k ** 3, cap_z=base.cap_z * k, band_d=base.band_d * k,
+                   rgba=rgba or base.rgba, note=note)
+
+
+# The user's real pins: the printed pin at 68.5 % (65.1 mm, 3.4 g, red knob 9.6 mm), white body with a red knob,
+# or printed all red. Rack spacing 0.685 x 76 mm = 52 mm.
+PIN_SCALE = 0.685
+PINS["print685"] = scaled_pin(PINS["print95"], PIN_SCALE, "print685",
+                              note="printed top-heavy pin scaled to 68.5 % (65 mm, 3.4 g), red knob")
+PINS["print685_red"] = scaled_pin(PINS["print95"], PIN_SCALE, "print685_red", rgba=(0.85, 0.10, 0.10, 1.0),
+                                  note="68.5 % printed pin, red all over")
+
+
 @dataclass(frozen=True)
 class MountSpec:
     """Camera + U pusher arrangement. cam_* in footprint; u_y = U centre line."""
@@ -123,7 +144,7 @@ class MountSpec:
     u_y: float = 0.0
     note: str = ""
     tool: str = "u"              # u: the U pusher on the box-model robot; bat: ROBOTIS mesh robot + printed
-                                 # bat; sidecar: mesh robot + a U beside the right wheel
+                                 # bat; sidecar: mesh robot + a U beside the LEFT wheel (the bat is on the right)
 
 
 MOUNTS = {
@@ -132,9 +153,9 @@ MOUNTS = {
     "side_cam": MountSpec("side_cam", cam_y=-0.060, note="U centred, camera 6 cm to the right at 4.5 cm"),
     "high_cam": MountSpec("high_cam", cam_z=0.100, note="U centred, camera centred at 10 cm looking over the ball"),
     "bat": MountSpec("bat", tool="bat", note="camera centred at 4.5 cm, printed 35 cm bat on the right side (cad/bat)"),
-    # A side carriage: the U sits beside the right wheel, open to the front, with the ball's
+    # A side carriage: the U sits beside the LEFT wheel (cad/u), open to the front, with the ball's
     # centre on the axle line. Nothing is in front of the camera.
-    "sidecar_u": MountSpec("sidecar_u", tool="sidecar", note="camera centred at 4.5 cm, U beside the right wheel"),
+    "sidecar_u": MountSpec("sidecar_u", tool="sidecar", note="camera centred at 4.5 cm, U beside the left wheel (cad/u)"),
 }
 
 
@@ -325,9 +346,9 @@ def u_geometry(ws: WorldSpec):
     half_in = r + 0.006                 # 6 mm play each side
     top = 2 * r * 0.8                   # covers the ball centre with margin
     if ws.mount.tool == "sidecar":
-        # beside the right wheel (outer face at 89.1 mm) with 6 mm of air, the ball's centre on
+        # beside the left wheel (outer face at 89.1 mm) with 6 mm of air, the ball's centre on
         # the axle line: turning on the spot then moves the U along its own axis, not sideways
-        y = -(0.0891 + 0.006 + 0.003 + half_in)
+        y = 0.0891 + 0.006 + 0.003 + half_in      # +y: the left
         return dict(back_x=-r, y=y, half_in=half_in, top=top, arm_len=1.8 * r, ball_x=0.0, lip=0.025, lip_deg=30.0)
     if ws.mount.cam_z < 0.08:
         # keep the U below a low camera: a U wall just beside the lens hides a quarter of the image

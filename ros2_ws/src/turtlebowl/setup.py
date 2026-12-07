@@ -18,5 +18,8 @@ setup(
         "perception_node = turtlebowl.perception_node:main",
         "bowler_node = turtlebowl.bowler_node:main",
         "bat_swing = turtlebowl.bat_swing_node:main",
+        "safety_node = turtlebowl.safety_node:main",
+        "preflight = turtlebowl.preflight_node:main",
+        "grab_frame = turtlebowl.grab_frame_node:main",
     ]},
 )

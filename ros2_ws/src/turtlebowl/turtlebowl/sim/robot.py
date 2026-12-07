@@ -24,13 +24,18 @@ from .world import (WorldSpec, build_xml, rack_positions, u_geometry, WHEEL_R, H
                     SCAN_Z, SCAN_X, sample_ball_xy)
 
 MAX_LIN, MAX_ANG = 0.22, 2.84
+# no-load wheel speed of the motor model. 6.7 rad/s (64 rpm) is the original sim's; the XL430-W250
+# datasheet says 57 rpm = 5.97 rad/s. TURTLEBOWL_MOTOR_RPM=57 reproduces the datasheet (used for the
+# launch tables of the real robot, tools/bat_strike.py table).
+import os as _os
+W_NOLOAD = float(_os.environ.get("TURTLEBOWL_MOTOR_RPM", "0")) * 2 * math.pi / 60 or 6.7
 TICKS_PER_REV = 4096
 
 
 @dataclass
 class Motor:
     stall: float = 1.5
-    w_noload: float = 6.7
+    w_noload: float = W_NOLOAD
     kp: float = 5.0
 
     def torque(self, w_ref, w):
@@ -56,8 +61,8 @@ class SimRobot:
         self.qr = m.jnt_qposadr[m.joint("wheel_r_j").id]
         self.ball_q = m.jnt_qposadr[m.joint("ball_j").id]
         self.ball_v = m.jnt_dofadr[m.joint("ball_j").id]
-        self.motor_l = Motor(stall=1.5 * self.rng.uniform(0.95, 1.05), w_noload=6.7 * self.rng.uniform(0.97, 1.03))
-        self.motor_r = Motor(stall=1.5 * self.rng.uniform(0.95, 1.05), w_noload=6.7 * self.rng.uniform(0.97, 1.03))
+        self.motor_l = Motor(stall=1.5 * self.rng.uniform(0.95, 1.05), w_noload=W_NOLOAD * self.rng.uniform(0.97, 1.03))
+        self.motor_r = Motor(stall=1.5 * self.rng.uniform(0.95, 1.05), w_noload=W_NOLOAD * self.rng.uniform(0.97, 1.03))
         # effective wheel radii differ a little (tyre wear, carpet sink) -> odom drift
         self.r_eff = (WHEEL_R * self.rng.uniform(0.99, 1.01), WHEEL_R * self.rng.uniform(0.99, 1.01))
         self.cmd = (0.0, 0.0)

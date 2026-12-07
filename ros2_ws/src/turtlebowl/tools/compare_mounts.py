@@ -5,7 +5,7 @@ webcam frame -> vision -> game logic -> cmd_vel, with the Wi-Fi delays imitated.
   python tools/compare_mounts.py sidecar_u --seeds 4 --video /tmp/sidecar.mp4     # one frame, with a video
 
 side_u      the U low in front of the robot, 4.5 cm left of centre (game.py)
-sidecar_u   the U as a side carriage beside the right wheel (game.py, same logic)
+sidecar_u   the U as a side carriage beside the left wheel (game.py, same logic)
 bat         the 35 cm bat (batgame.py)
 
 The U mounts push the ball up to the pins and stop short; the bat throws from where the
@@ -29,6 +29,7 @@ from turtlebowl.game import Game, GameParams  # noqa: E402
 from turtlebowl.sim import presets  # noqa: E402
 from turtlebowl.sim.referee import Referee  # noqa: E402
 from turtlebowl.sim.robot import SimRobot  # noqa: E402
+from turtlebowl.sim.bat_setup import vision_params  # noqa: E402
 from turtlebowl.vision import Vision, VisionParams  # noqa: E402
 import bat_dev_loop  # noqa: E402
 
@@ -41,7 +42,7 @@ def run_u_episode(seed, mount, ball, pins, video=None):
     ws = presets.world(mount, ball, pins, seed)
     sim = SimRobot(ws, seed=seed)
     perc, bowl = presets.node_params(ws)
-    vis = Vision(VisionParams(**perc))
+    vis = Vision(vision_params(perc))
     cs = ws.camera
     vis.set_camera(cs.K(), cs.dist, cs.width, cs.height)
     game = Game(GameParams(**bowl), log=lambda s: None)

@@ -34,6 +34,8 @@ class PerceptionNode(Node):
             ball_hsv=[ball_hsv[i:i + 6] for i in range(0, len(ball_hsv), 6)],
             pin_height=P("pin_height", d.pin_height), pin_width=P("pin_width", d.pin_width),
             band_z=P("band_z", d.band_z), band_width=P("band_width", d.band_width),
+            pin_solid=P("pin_solid", d.pin_solid), pin_scaled=P("pin_scaled", d.pin_scaled),
+            pin_knob_h=P("pin_knob_h", d.pin_knob_h), pin_width_ratio=[float(x) for x in P("pin_width_ratio", list(d.pin_width_ratio))],
             band_hsv=[band_hsv[i:i + 6] for i in range(0, len(band_hsv), 6)])
         self.vision = Vision(p)
         self.compressed = P("compressed", True)

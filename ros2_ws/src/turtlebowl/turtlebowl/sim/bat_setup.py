@@ -88,6 +88,28 @@ def strike_table(ball_name: str):
         return json.load(f)
 
 
+def pin_perception(pn) -> dict:
+    """Detector settings for the pin type. The 68.5 % printed pins (65 mm) have a knob under 10 mm wide, a few
+    pixels at 1 m: `pin_scaled` makes the size limits follow the knob's expected size, and for the all-red
+    version `pin_solid` finds the whole pin. `pin_width` is the range offset from the visible face to the axis,
+    fitted in sim (tools/bat_check_vision.py): recalibrate it on the robot."""
+    if pn.height >= 0.08:
+        return {}
+    if pn.rgba[0] > 0.6 and pn.rgba[1] < 0.3:     # red body
+        return dict(pin_solid=True, pin_width=0.035)
+    return dict(pin_scaled=True, pin_width=0.009)
+
+
+def vision_params(perc: dict):
+    """VisionParams from a flat node-parameter dict (the HSV ranges are flat lists of 6 numbers per range)."""
+    from ..vision import VisionParams
+    kw = dict(perc)
+    for k in ("ball_hsv", "band_hsv"):
+        if k in kw and kw[k] and not isinstance(kw[k][0], (list, tuple)):
+            kw[k] = [list(kw[k][i:i + 6]) for i in range(0, len(kw[k]), 6)]
+    return VisionParams(**kw)
+
+
 def bat_node_params(ws: WorldSpec, errors: dict | None = None):
     """(perception params, bat-game params) as flat dicts, like presets.node_params.
     errors: added to the true camera mount values (a mis-measured mount)."""
@@ -97,6 +119,9 @@ def bat_node_params(ws: WorldSpec, errors: dict | None = None):
     perc = dict(cam_x=m.cam_x, cam_y=m.cam_y, cam_z=m.cam_z, cam_pitch_up_deg=m.cam_pitch_up_deg,
                 cam_roll_deg=m.cam_roll_deg, ball_radius=b.radius, ball_offaxis=True, ball_r_bias_px=BALL_R_BIAS_PX, pin_height=pn.height,
                 pin_width=PIN_FACE_TO_AXIS * 2, band_z=pn.band_z, band_width=band_width(pn))
+    perc.update(pin_perception(pn))
+    if b.rgba[2] > b.rgba[0]:                       # a blue ball (flat list: it goes to ROS parameters as is)
+        perc["ball_hsv"] = [100, 120, 50, 130, 255, 255]
     for k, v in (errors or {}).items():
         if v:
             perc[k] = perc[k] + v

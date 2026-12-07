@@ -4,7 +4,7 @@ with the Wi-Fi delays of the ROS setup imitated (as tools/dev_loop.py does for t
   python tools/bat_dev_loop.py 3                      # one frame (two balls), seed 3, prints JSON
   python tools/bat_dev_loop.py 3 --video out.mp4      # ... with a side-by-side video
   python tools/bat_dev_loop.py 0-15 --jobs 8          # many seeds, prints a summary table
-options: --ball hockey65|billiard  --strategy expected|nearest|centroid  --no-look
+options: --ball hockey65|billiard|blue65  --pins print95|print685|print685_red  --strategy expected|nearest|centroid  --no-look
          --slope DEG (max floor slope)  --pitch-err DEG  --z-err M (mis-measured camera)
          --bias-err DEG (launch table off by this much)  --out results.json
 """
@@ -21,18 +21,18 @@ import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from turtlebowl.batgame import BatGame, BatParams  # noqa: E402
-from turtlebowl.sim.bat_setup import BatReferee, bat_node_params, bat_world  # noqa: E402
+from turtlebowl.sim.bat_setup import BatReferee, bat_node_params, bat_world, vision_params  # noqa: E402
 from turtlebowl.sim.robot import SimRobot  # noqa: E402
 from turtlebowl.vision import Vision, VisionParams  # noqa: E402
 
 
-def run_episode(seed, ball="hockey65", strategy="expected", look=True, slope=0.0, pitch_err=0.0, z_err=0.0,
+def run_episode(seed, ball="hockey65", pins="print95", strategy="expected", look=True, slope=0.0, pitch_err=0.0, z_err=0.0,
                 bias_err=0.0, video=None, quiet=True, max_balls=2):
-    ws = bat_world(ball, seed=seed, slope_deg=slope)
+    ws = bat_world(ball, pins, seed=seed, slope_deg=slope)
     sim = SimRobot(ws, seed=seed)
     perc, gp = bat_node_params(ws, dict(cam_pitch_up_deg=pitch_err, cam_z=z_err))
     gp["strike_trim_deg"] = bias_err         # a launch table that is off by a constant angle (a mis-calibrated bat)
-    vis = Vision(VisionParams(**perc))
+    vis = Vision(vision_params(perc))
     cs = ws.camera
     vis.set_camera(cs.K(), cs.dist, cs.width, cs.height)
     log = (lambda s: None) if quiet else print
@@ -185,6 +185,7 @@ def main():
     ap.add_argument("seeds")
     ap.add_argument("--jobs", type=int, default=1)
     ap.add_argument("--ball", default="hockey65")
+    ap.add_argument("--pins", default="print95")
     ap.add_argument("--strategy", default="expected")
     ap.add_argument("--no-look", action="store_true")
     ap.add_argument("--slope", type=float, default=0.0)
@@ -198,7 +199,7 @@ def main():
     a = ap.parse_args()
     lo, _, hi = a.seeds.partition("-")
     seeds = list(range(int(lo), int(hi) + 1)) if hi else [int(lo)]
-    kw = dict(ball=a.ball, strategy=a.strategy, look=not a.no_look, slope=a.slope, pitch_err=a.pitch_err,
+    kw = dict(ball=a.ball, pins=a.pins, strategy=a.strategy, look=not a.no_look, slope=a.slope, pitch_err=a.pitch_err,
               z_err=a.z_err, bias_err=a.bias_err)
     if len(seeds) == 1:
         r = run_episode(seeds[0], video=a.video, quiet=not a.verbose, **kw)

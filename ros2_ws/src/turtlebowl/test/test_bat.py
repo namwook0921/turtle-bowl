@@ -188,6 +188,18 @@ def test_sim_pin_matches_the_cad():
     assert abs(topheavy_inertia(pin)[0] - cad["com_z"]) < 0.003
 
 
+def test_sim_sidecar_u_matches_the_cad():
+    path = os.path.join(REPO, "cad", "u", "out", "u_spec.json")
+    if not os.path.exists(path):
+        pytest.skip("cad/u/out/u_spec.json not built")
+    from turtlebowl.sim.world import BALLS, MOUNTS, WorldSpec, u_geometry
+    cad = json.load(open(path))
+    sim = u_geometry(WorldSpec(ball=BALLS["hockey65"], mount=MOUNTS["sidecar_u"]))
+    assert abs(cad["ball_r"] - BALLS["hockey65"].radius) < 1e-4
+    for k in ("half_in", "y", "back_x", "arm_len", "top", "lip", "lip_deg"):
+        assert abs(cad[k] - sim[k]) < 1e-4, k
+
+
 def test_bat_and_sidecar_worlds_compile_and_the_u_world_is_untouched():
     mujoco = pytest.importorskip("mujoco")
     from turtlebowl.sim import presets

@@ -49,6 +49,18 @@ class VisionParams:
     pin_v_min: int = 100
     pin_foot_tol_deg: float = 4.0      # allowed mismatch between foot angle and band-implied distance
     max_range: float = 3.5
+    # --- small printed pins (70 % scale: 66 mm tall, 10 mm knob). Both flags are off by default, which
+    # leaves the detector exactly as validated for the 95 mm pins.
+    pin_solid: bool = False            # the pin is coloured all over (no white body): a coloured blob is the WHOLE pin. Its
+                                       # top (at pin_height) and its bottom row (the foot) range it; band_hsv is the pin's colour,
+                                       # band_width the width of its narrow top knob, band_z is not used. Merged blobs of
+                                       # neighbouring pins are split at their knobs, pins hidden behind another are dropped.
+    pin_scaled: bool = False           # white pins with a small knob: size thresholds follow the knob's expected size in
+                                       # pixels (band_width * f / range) instead of fixed pixels, a merged row of knobs is
+                                       # split at its ends, and the foot is found to sub-pixel precision
+    pin_knob_h: float = 0.0            # pin_solid: height of the narrow top knob; 0 = 0.85 * band_width
+    pin_width_ratio: list = field(default_factory=lambda: [0.45, 1.7])   # pin_solid / pin_scaled: accepted knob width in
+                                       # pixels relative to band_width * f / range (a knob hidden behind another is narrower)
 
 
 @dataclass
@@ -87,6 +99,7 @@ class Vision:
         self.R = mount_rotation(p.cam_pitch_up_deg, p.cam_roll_deg)
         self.t = np.array([p.cam_x, p.cam_y, p.cam_z])
         self._maps = None
+        self.trace = None                  # set to a list to collect why candidates were dropped (debugging)
 
     # ------------------------------------------------------------------ camera model
     def set_camera(self, K, D, width, height):
@@ -186,6 +199,9 @@ class Vision:
             band |= cv2.inRange(hsv, (h0, s0, v0), (h1, s1, v1))
         band[cv2.dilate(ball_mask, np.ones((7, 7), np.uint8)) > 0] = 0
         band = cv2.morphologyEx(band, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
+        self._ball_near = cv2.dilate(ball_mask, np.ones((5, 5), np.uint8)) > 0   # a pin next to the ball is cut by it
+        if p.pin_solid:
+            return self._detect_solid(band, hsv[..., 1].astype(np.float32)), band
         white = None
         self._v = hsv[..., 2].astype(np.float32)
         self._s = hsv[..., 1].astype(np.float32)
@@ -198,17 +214,176 @@ class Vision:
             x0, y0, w, h, area = stats[i]
             if area < 3 or w < 2:
                 continue
+            if p.pin_scaled:
+                if x0 <= 0 or x0 + w >= W:
+                    continue                               # cut by the image edge: the knob's width is not known
+                out += self._knob_pin(x0, x0 + w, y0, y0 + h, f, H, W)
+                continue
             # a merged row of bands from several pins: split by expected band width later
             for (xa, xb) in self._split_runs(lab[y0:y0 + h, x0:x0 + w] == i, h, w):
                 d = self._pin_from_band(x0 + xa, x0 + xb, y0, y0 + h, white, f, H, W)
                 if d is not None:
                     out.append(d)
-        out.sort(key=lambda d: d.range)
+        return self._dedupe(out), band
+
+    # ------------------------------------------------------------------ small white pins with a knob
+    def _knob_pin(self, xa, xb, ya, yb, f, H, W, split=True):
+        """pin_scaled version of _pin_from_band for one knob blob [xa, xb) x [ya, yb): the foot is found
+        to sub-pixel precision (half way between the body's and the carpet's brightness) and the blob's
+        width is judged against the knob's expected width in pixels at the range the foot implies. A blob
+        that is two or three knobs wide is cut into that many knobs, each judged on its own columns."""
+        p = self.p
+        uc = 0.5 * (xa + xb - 1)
+        vb = 0.5 * (ya + yb - 1)
+        w_px = xb - xa
+        cw = max(1.0, 0.3 * w_px)
+        c0, c1 = int(max(0, round(uc - cw))), int(min(W, round(uc + cw) + 1))
+        vch = self._v[:, c0:c1].mean(1)
+        body = float(np.median(vch[yb:min(H, yb + max(3, (yb - ya) * 2))])) if yb < H else 255.0
+        carpet = self._carpet_v
+        foot = None
+        if body - carpet >= 25:
+            thr = carpet + 0.5 * (body - carpet)
+            for r in range(yb + 1, H - 1):
+                if vch[r] < thr and vch[r + 1] < thr:
+                    foot = (r - 1) + (vch[r - 1] - thr) / max(vch[r - 1] - vch[r], 1e-3)
+                    break
+        if foot is None:
+            return self._drop("nofoot", uc, vb)
+        if self._ball_near[yb:int(foot) + 2, max(0, c0 - 1):c1 + 1].any():
+            return self._drop("ball", uc, vb)               # the ball is in front of the pin's body or its foot
+        db = self.ray(uc, vb)
+        eb = self.elevation(db)
+        bearing = math.atan2(db[1], db[0])
+        ef = self.elevation(self.ray(uc, foot))
+        denom = math.tan(eb) - math.tan(ef)
+        if denom <= 1e-4:
+            return self._drop("denom", uc, vb)
+        d = p.band_z / denom
+        if not (0.06 < d < p.max_range):
+            return self._drop("range", uc, vb, d)
+        if abs(ef - math.atan2(-p.cam_z, d)) > math.radians(p.pin_foot_tol_deg):
+            return self._drop("floor", uc, vb, d)
+        w_exp = p.band_width * f / d * math.cos(bearing)
+        lo, hi = p.pin_width_ratio
+        if split and w_px > hi * w_exp:
+            n = int(round(w_px / w_exp))
+            if 2 <= n <= 4 and abs(w_px - n * w_exp) <= 0.4 * w_exp:
+                cuts = [int(round(w_px * k / n)) for k in range(n + 1)]
+                return [q for k in range(n) for q in self._knob_pin(xa + cuts[k], xa + cuts[k + 1], ya, yb, f, H, W, split=False)]
+        if not (lo * w_exp <= w_px <= hi * w_exp):
+            return self._drop("width", uc, vb, d, w_px, w_exp)
+        dd = d + p.pin_width / 2
+        x, y = self.t[0] + dd * math.cos(bearing), self.t[1] + dd * math.sin(bearing)
+        return [Detection(float(x), float(y), float(math.hypot(x, y)), float(math.atan2(y, x)), float(uc), float(foot),
+                          float(foot - vb), dict(how="foot", band_v=float(vb), knob_px=int(w_px)))]
+
+    # ------------------------------------------------------------------ all-coloured pins
+    def _detect_solid(self, mask, sat):
+        """Pins printed in one colour. Seen from a camera at about their height they are red bars of
+        different depth that overlap in the image, so a blob is NOT one pin. What separates pins is the
+        narrow knob on top: every pin shows its knob as a plateau in the blob's top edge, and the
+        pin's bottom row below the knob is its foot. A knob that is narrower than it should be is
+        partly hidden behind another pin (its foot would be the other pin's): dropped, not mis-ranged."""
+        H, W = mask.shape
+        f = 0.5 * (self.K[0, 0] + self.K[1, 1])
+        n, lab, stats, _ = cv2.connectedComponentsWithStats(mask, connectivity=8)
+        out = []
+        for i in range(1, n):
+            x0, y0, w, h, area = stats[i]
+            if area < 6 or w < 2 or h < 4:
+                continue
+            if x0 <= 0 or y0 <= 0 or x0 + w >= W or y0 + h >= H:
+                continue                                   # clipped by the image: top or foot missing
+            out += self._solid_from_blob(lab[y0:y0 + h, x0:x0 + w] == i, x0, y0, f, sat)
+        return self._dedupe(out)
+
+    def _solid_from_blob(self, comp, x0, y0, f, sat):
+        p = self.p
+        h, w = comp.shape
+        r0 = comp.argmax(0) + y0
+        r1 = h - 1 - comp[::-1].argmax(0) + y0
+        # sub-pixel edges: where the saturation crosses the mask's threshold between the last pixel
+        # outside and the first inside (the edge pixels are blends of pin and background)
+        thr = float(min(r[1] for r in p.band_hsv))
+        cols = np.arange(x0, x0 + w)
+        sa, sb = sat[np.maximum(r0 - 1, 0), cols], sat[r0, cols]
+        top = (r0 - 1) + np.clip((thr - sa) / np.maximum(sb - sa, 1.0), 0.0, 1.0)
+        sa, sb = sat[r1, cols], sat[np.minimum(r1 + 1, sat.shape[0] - 1), cols]
+        bot = r1 + np.clip((sa - thr) / np.maximum(sa - sb, 1.0), 0.0, 1.0)
+        d0 = p.pin_height * f / h                          # rough range from the blob's height (nearest pin)
+        wk0 = p.band_width * f / d0
+        kh0 = (p.pin_knob_h if p.pin_knob_h > 0 else 0.85 * p.band_width) * f / d0
+        K = int(math.ceil(1.2 * wk0)) + 1
+        tol = max(0.6, 0.15 * kh0)
+        # columns on a knob plateau: as high as anything within about a knob width around them
+        peak = np.zeros(w, bool)
+        for c in range(w):
+            peak[c] = top[c] <= top[max(0, c - K):c + K + 1].min() + tol
+        res = []
+        c = 0
+        while c < w:
+            if not peak[c]:
+                c += 1
+                continue
+            c1 = c
+            while c1 + 1 < w and peak[c1 + 1]:
+                c1 += 1
+            res += self._solid_pin(top[c:c1 + 1], bot[c:c1 + 1], x0 + c, x0 + c1, f)
+            c = c1 + 1
+        return res
+
+    def _solid_pin(self, top, bot, ua, ub, f, split=True):
+        p = self.p
+        wr = ub - ua + 1
+        uc = 0.5 * (ua + ub)
+        m = len(top)
+        cc = slice(m // 4, m - m // 4) if m >= 4 else slice(0, m)
+        r_a, r_b = int(top.min()), int(bot.max()) + 2
+        if self._ball_near[r_a:r_b, max(0, ua - 1):ub + 2].any():
+            return self._drop("ball", 0.5 * (ua + ub), r_a)  # the ball hides part of the pin
+        vt = float(np.median(top[cc]))                     # top edge of the knob, in pixel-centre coordinates
+        vf = float(np.median(bot[cc]))                     # bottom edge: the foot
+        dt, df = self.ray(uc, vt), self.ray(uc, vf)
+        et, ef = self.elevation(dt), self.elevation(df)
+        denom = math.tan(et) - math.tan(ef)
+        if denom <= 1e-4:
+            return self._drop("denom", uc, vt)
+        d = p.pin_height / denom
+        if not (0.06 < d < p.max_range):
+            return self._drop("range", uc, vt, d)
+        if abs(ef - math.atan2(-p.cam_z, d)) > math.radians(p.pin_foot_tol_deg):
+            return self._drop("floor", uc, vt, d, math.degrees(ef - math.atan2(-p.cam_z, d)))   # the bottom is not on the floor at that distance
+        bearing = math.atan2(dt[1], dt[0])
+        w_exp = p.band_width * f / d * math.cos(bearing)
+        lo, hi = p.pin_width_ratio
+        if split and wr > hi * w_exp:
+            # two or three knobs side by side on one plateau (pins at the same depth whose knobs touch):
+            # each one is judged on its own columns
+            n = int(round(wr / w_exp))
+            if 2 <= n <= 3 and abs(wr - n * w_exp) <= 0.4 * w_exp:
+                cuts = [int(round(m * k / n)) for k in range(n + 1)]
+                return [d for k in range(n) for d in self._solid_pin(top[cuts[k]:cuts[k + 1]], bot[cuts[k]:cuts[k + 1]],
+                                                                     ua + cuts[k], ua + cuts[k + 1] - 1, f, split=False)]
+        if not (lo * w_exp <= wr <= hi * w_exp):
+            return self._drop("width", uc, vt, d, wr, w_exp)   # hidden behind another pin / two knobs fused / not a pin
+        dd = d + p.pin_width / 2
+        x, y = self.t[0] + dd * math.cos(bearing), self.t[1] + dd * math.sin(bearing)
+        return [Detection(float(x), float(y), float(math.hypot(x, y)), float(math.atan2(y, x)), float(uc), float(vf),
+                          float(vf - vt), dict(how="solid", band_v=float(vt), knob_px=int(wr)))]
+
+    def _drop(self, why, *info):
+        if self.trace is not None:
+            self.trace.append((why,) + info)
+        return []
+
+    def _dedupe(self, dets):
+        dets = sorted(dets, key=lambda d: d.range)
         keep = []
-        for d in out:
-            if all(math.hypot(d.x - k.x, d.y - k.y) > 0.6 * p.pin_width for k in keep):
+        for d in dets:
+            if all(math.hypot(d.x - k.x, d.y - k.y) > 0.6 * self.p.pin_width for k in keep):
                 keep.append(d)
-        return keep, band
+        return keep
 
     @staticmethod
     def _split_runs(comp, h, w):
@@ -264,20 +439,20 @@ class Vision:
             ef = self.elevation(df)
             denom = math.tan(eb) - math.tan(ef)
             if denom <= 1e-4:
-                return None
+                return self._drop("denom", uc, vb) or None
             d = p.band_z / denom
             # the foot must be on the floor at that distance, and the band's width must agree
             e_pred = math.atan2(-p.cam_z, d)
             if abs(ef - e_pred) > math.radians(p.pin_foot_tol_deg):
-                return None
+                return self._drop("floor", uc, vb, d) or None
             ratio = d_width / d
             if not (0.45 < ratio < 2.2):
-                return None        # foot belongs to another (nearer) pin, or not a pin
+                return self._drop("width", uc, vb, d, band_w_px, band_w_px * ratio) or None        # foot belongs to another (nearer) pin, or not a pin
             how = "foot"
         else:
             # foot below the image (very close): fall back to the band width
             if band_w_px < 10:
-                return None
+                return self._drop("nofoot", uc, vb, 0, band_w_px, band_w_px) or None
             d, how = d_width, "width"
         if not (0.06 < d < p.max_range):
             return None

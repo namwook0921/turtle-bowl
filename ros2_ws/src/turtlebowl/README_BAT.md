@@ -4,7 +4,7 @@ This package can bowl two ways. `mode: push` is the U pusher described in [READM
 `mode: bat`, described here, uses the printed 35 cm bat from `cad/bat`: the robot stands beside
 the ball, swings, and the ball rolls into the pins by itself.
 
-**Status: simulation only.** Nothing here has run on the robot. The bat and the pins have not
+**Status: simulation only.** Nothing here has run on the robot. **To put it on a robot, follow [DEPLOY.md](DEPLOY.md)** (blue ball, 68.5 % pins: `config/robot_bat.yaml`, `ros2 launch turtlebowl bat_real.launch.py`). The bat and the pins have not
 been printed. The ROS nodes for this mode were written on a machine without ROS and have never
 been launched; everything below was run through `tools/bat_dev_loop.py`, which feeds the same
 perception and game code from the sim without ROS in between.
@@ -123,7 +123,7 @@ mounts get a ball anywhere in the patch and push it up to the pins; the bat gets
 | mount | ball | pins per frame (mean ± s.e.) | ball 1 | ball 2 | robot touched a standing pin |
 |---|---|---|---|---|---|
 | `side_u`: U in front, 4.5 cm left of centre | billiard | 2.6 ± 0.6 | 1.8 | 0.8 | 1 of 32 balls |
-| `sidecar_u`: U beside the right wheel | billiard | 4.2 ± 0.7 | 2.5 | 1.7 | 13 of 32 balls |
+| `sidecar_u`: U beside the left wheel (on the right it scored 4.2 ± 0.7, 13 of 32 touched, so the mirror works) | billiard | 3.8 ± 0.6 | 2.4 | 1.4 | 10 of 32 balls |
 | `bat` | hockey | 9.2 ± 0.2 | 7.9 | 1.6 | 0 of 30 balls |
 
 ![the two robots](docs/bat/mounts_closeup.jpg)

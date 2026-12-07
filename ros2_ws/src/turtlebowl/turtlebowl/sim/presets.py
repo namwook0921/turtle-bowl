@@ -51,7 +51,7 @@ def node_params(ws: WorldSpec, errors: dict | None = None):
         perc[k] = perc[k] + v
     bowl = dict(ball_x_in_u=u["ball_x"], u_y=u["y"], ball_radius=b.radius, pin_radius=pn.width / 2)
     if m.tool == "sidecar":
-        # the ball rides 13 cm to the right: line up further back so the camera still sees it,
+        # the ball rides 13 cm to the left: line up further back so the camera still sees it,
         # and give the wider robot more room around the ball and the rack
         bowl.update(stage_dist=0.40, approach_min_x=0.15, avoid_ball=0.24, avoid_rack=0.36)
     return perc, bowl
