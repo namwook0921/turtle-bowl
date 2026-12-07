@@ -14,7 +14,7 @@ Two computers:
 
 | What | Where it goes | How |
 |---|---|---|
-| Ball mass (g) (diameter is measured: 2.8 in = 71.1 mm) | `ball_mass` (and `ball_radius` if you re-measure) | kitchen scale; calipers to re-check the diameter. Then `python tools/bat_make_config.py --ball-d MM --ball-mass G` rewrites `config/robot_bat.yaml` (keep a copy if you edited it by hand) |
+| Ball mass (g) (diameter is measured: 2.8 in = 71.1 mm; it is a wiffle ball, estimated 28 g) | `ball_mass` (and `ball_radius` if you re-measure) | kitchen scale; calipers to re-check the diameter. Then `python tools/bat_make_config.py --ball-d MM --ball-mass G` rewrites `config/robot_bat.yaml` (keep a copy if you edited it by hand) |
 | One pin: height, knob diameter, knob height, mass | `pin_height`, `band_width`, `band_z`, `pin_mass` | defaults are 68.5 % of the CAD (65.1 / 9.6 / 61.0 mm, 3.4 g). **Weigh and measure one printed pin** |
 | Rack spacing (centre to centre) | `rack_spacing` | whatever you set the pins up at; default 52 mm (0.685 x 76) |
 | Camera: lens position and height | `cam_x`, `cam_y`, `cam_z` | tape measure from the wheel axle line, the robot's centre line and the floor |

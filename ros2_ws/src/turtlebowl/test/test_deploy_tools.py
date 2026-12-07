@@ -44,3 +44,32 @@ def test_checked_in_config_matches_the_generator():
     d = yaml.safe_load(open(os.path.join(PKG, "config", "robot_bat.yaml")))
     assert d["bowler"]["ros__parameters"]["mode"] == "bat"
     assert d["bowl_perception"]["ros__parameters"]["ball_hsv"][0] >= 90
+
+
+def test_a_perforated_ball_is_still_found_and_ranged():
+    """A wiffle ball is full of holes: dark slots in the blue disc must not stop the detector or bias the range."""
+    import cv2
+    import numpy as np
+    from turtlebowl.vision import Vision, VisionParams
+    R = 0.03556
+    v = Vision(VisionParams(ball_radius=R, ball_hsv=[[100, 120, 50, 130, 255, 255]], ball_offaxis=True))
+    K = np.array([[663.5, 0, 320], [0, 663.5, 240], [0, 0, 1.0]])
+    v.set_camera(K, np.zeros(5), 640, 480)
+    rng = np.random.default_rng(0)
+    for dist in (0.3, 0.6, 1.0):
+        P = np.array([dist, 0.0, R]) - v.t
+        d = v.R.T @ P
+        u, vv = K[0, 0] * d[0] / d[2] + 320, K[1, 1] * d[1] / d[2] + 240
+        r = K[0, 0] * R / math.sqrt(np.linalg.norm(P) ** 2 - R ** 2)
+        ranges = []
+        for holes in (0, 12):
+            img = np.full((480, 640, 3), 40, np.uint8)
+            cv2.circle(img, (int(round(u)), int(round(vv))), int(round(r)), (220, 80, 20), -1)
+            for _ in range(holes):
+                a, rr = rng.uniform(0, 2 * math.pi), rng.uniform(0, 0.9) * r
+                cv2.ellipse(img, (int(u + rr * math.cos(a)), int(vv + rr * math.sin(a))),
+                            (int(max(2, r * 0.16)), int(max(1.5, r * 0.09))), rng.uniform(0, 180), 0, 360, (35, 35, 35), -1)
+            res = v.process(cv2.GaussianBlur(img, (3, 3), 0))
+            assert res["ball"] is not None
+            ranges.append(res["ball"].range)
+        assert abs(ranges[0] - ranges[1]) < 0.01 * ranges[0] + 0.003

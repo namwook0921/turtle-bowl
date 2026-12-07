@@ -55,10 +55,11 @@ BALLS = {
     # light enough to leave the bat at ~0.95 m/s. Mass and Crr UNMEASURED.
     "hockey65": BallSpec("hockey65", 0.0325, 0.050, True, (0.03, 0.065), (1.0, 0.42, 0.05, 1.0),
                          "65 mm orange street hockey ball, ~50 g"),
-    # The user's real ball: blue, light (hollow plastic), 2.8 in = 71.12 mm across (measured). Its mass (30 g) is
-    # ASSUMED: weigh it and rerun tools/bat_make_config.py --ball-mass.
-    "blue71": BallSpec("blue71", 0.03556, 0.030, True, (0.03, 0.07), (0.10, 0.30, 0.90, 1.0),
-                       "71 mm (2.8 in) blue light plastic ball, ~30 g (mass assumed)"),
+    # The user's real ball: a blue plastic wiffle ball (thin perforated shell), 2.8 in = 71.12 mm across (measured),
+    # about half a tennis ball's mass: 28 g (estimate, weigh it). Modelled as a closed hollow shell; the holes do
+    # not matter to the camera (tests/test_deploy_tools.py) but may make the roll and the bat's hit less clean.
+    "blue71": BallSpec("blue71", 0.03556, 0.028, True, (0.03, 0.07), (0.10, 0.30, 0.90, 1.0),
+                       "71 mm (2.8 in) blue plastic wiffle ball, ~28 g (estimated)"),
 }
 
 

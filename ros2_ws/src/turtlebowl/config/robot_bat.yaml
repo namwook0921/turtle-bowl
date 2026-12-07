@@ -1,5 +1,5 @@
 # Workstation-side parameters for the REAL robot with the BAT (cad/bat), the printed pins
-# (cad/pins, printed top-heavy pin scaled to 68.5 % (65 mm, 3.4 g), red knob) and a 71 mm (2.8 in) blue light plastic ball, ~30 g (mass assumed).
+# (cad/pins, printed top-heavy pin scaled to 68.5 % (65 mm, 3.4 g), red knob) and a 71 mm (2.8 in) blue plastic wiffle ball, ~28 g (estimated).
 # Written by tools/bat_make_config.py from the sim's values. Every MEASURE line needs a tape
 # measure or a scale; CALIBRATE lines need the procedure in README.md ("On the real robot").
 # Positions are in base_footprint (floor point under the wheel axle, x forward, y left).
@@ -29,7 +29,7 @@ bowler:
   ros__parameters:
     mode: bat                           # batgame.BatGame instead of the U pusher's game.Game
     ball_radius: 0.03556
-    ball_mass: 0.03                    # MEASURE (kitchen scale)
+    ball_mass: 0.028                    # MEASURE (kitchen scale)
     ball_hollow: true
     pin_radius: 0.010275
     pin_height: 0.065075
@@ -44,12 +44,12 @@ bowler:
     rho_nominal: 0.2659
     strike_rho: [0.2269, 0.2463, 0.2659, 0.2855]
     strike_x: [0.04, 0.08, 0.12, 0.16, 0.2, 0.24, 0.28, 0.32, 0.36, 0.4, 0.44, 0.48, 0.52, 0.56, 0.6, 0.64, 0.68, 0.72, 0.76]
-    strike_y: [-0.0054, -0.0078, -0.008, -0.0053, -0.0016, 0.0019, 0.0053, 0.0086, 0.0119, 0.015, 0.018, 0.0209, 0.0236, 0.0261, 0.0283, 0.0318, 0.0378, 0.0403, 0.0428,
-               -0.0048, -0.007, -0.0068, -0.0045, 0, 0.0041, 0.0082, 0.0122, 0.0161, 0.02, 0.0237, 0.0274, 0.031, 0.0344, 0.0376, 0.0408, 0.0437, 0.0465, 0.0491,
-               -0.0044, -0.0062, -0.0057, -0.0031, 0.0017, 0.0069, 0.0118, 0.0167, 0.0216, 0.0264, 0.0312, 0.0358, 0.0404, 0.0449, 0.0493, 0.0536, 0.0577, 0.0617, 0.0656,
-               -0.0042, -0.0056, -0.005, -0.0025, 0.002, 0.0073, 0.0123, 0.0173, 0.0222, 0.0271, 0.032, 0.0367, 0.0414, 0.0461, 0.0506, 0.0551, 0.0594, 0.0636, 0.0677]
-    strike_v: [0.7591, 0.8122, 0.8652, 0.906]             # release speed (m/s) per strike_rho
-    strike_d_release: 0.177
+    strike_y: [-0.0053, -0.0078, -0.008, -0.0054, -0.0019, 0.0013, 0.0044, 0.0075, 0.0105, 0.0134, 0.0162, 0.0189, 0.0214, 0.0237, 0.026, 0.0281, 0.029, 0.0306, 0.0309,
+               -0.0048, -0.0069, -0.0068, -0.0041, 0, 0.0039, 0.0078, 0.0116, 0.0153, 0.0189, 0.0225, 0.0259, 0.0293, 0.0325, 0.0355, 0.0384, 0.0411, 0.0436, 0.0486,
+               -0.0044, -0.0061, -0.0057, -0.0033, 0.0016, 0.0066, 0.0114, 0.0162, 0.0209, 0.0256, 0.0302, 0.0347, 0.0391, 0.0435, 0.0477, 0.0518, 0.0558, 0.0596, 0.0633,
+               -0.0042, -0.0056, -0.0049, -0.0026, 0.002, 0.0076, 0.0128, 0.0179, 0.0231, 0.0281, 0.0331, 0.0381, 0.043, 0.0478, 0.0525, 0.0571, 0.0616, 0.066, 0.0703]
+    strike_v: [0.7615, 0.813, 0.872, 0.9155]             # release speed (m/s) per strike_rho
+    strike_d_release: 0.176
     strike_trim_deg: 0.0                # CALIBRATE first: throws pass left of the aim point -> raise by atan(miss / distance)
     crr: 0.05                           # CALIBRATE: carpet rolling resistance, from how far a throw rolls
     strategy: expected                  # expected | nearest | centroid
