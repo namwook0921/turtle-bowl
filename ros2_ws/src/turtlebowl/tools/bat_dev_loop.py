@@ -4,7 +4,7 @@ with the Wi-Fi delays of the ROS setup imitated (as tools/dev_loop.py does for t
   python tools/bat_dev_loop.py 3                      # one frame (two balls), seed 3, prints JSON
   python tools/bat_dev_loop.py 3 --video out.mp4      # ... with a side-by-side video
   python tools/bat_dev_loop.py 0-15 --jobs 8          # many seeds, prints a summary table
-options: --ball hockey65|billiard|blue65  --pins print95|print685|print685_red  --strategy expected|nearest|centroid  --no-look
+options: --ball hockey65|billiard|blue71  --pins print95|print685|print685_red  --strategy expected|nearest|centroid  --no-look
          --slope DEG (max floor slope)  --pitch-err DEG  --z-err M (mis-measured camera)
          --bias-err DEG (launch table off by this much)  --out results.json
 """

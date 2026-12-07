@@ -48,7 +48,7 @@ def main():
     b.add_argument("--read", type=float, required=True)
     b.add_argument("--true", type=float, required=True)
     b.add_argument("--fx", type=float, required=True, help="camera_info k[0]")
-    b.add_argument("--ball-r", type=float, default=0.0325)
+    b.add_argument("--ball-r", type=float, default=0.03556)
     b.add_argument("--old-bias", type=float, default=0.0)
     t = sub.add_parser("trim")
     t.add_argument("--miss", type=float, required=True, help="cm, + = left of the aim point")

@@ -1,9 +1,9 @@
 """Write config/robot_bat.yaml: the workstation parameters for the bat on the REAL robot,
 filled with the sim's values (the bat and pin CAD, the launch table from config/strike_*.json).
 
-  python tools/bat_make_config.py [--ball blue65] [--pins print685] [--ball-d MM] [--ball-mass G]
+  python tools/bat_make_config.py [--ball blue71] [--pins print685] [--ball-d MM] [--ball-mass G]
                                   [--spacing MM] [--out config/robot_bat.yaml]
-      ball: blue65 (default: the blue light ball) | hockey65 | billiard      pins: print685 (default: the 68.5 % pins,
+      ball: blue71 (default: the blue light ball) | hockey65 | billiard      pins: print685 (default: the 68.5 % pins,
       white body red knob) | print685_red (68.5 % pins printed all red) | print95 (the full-size printed pins)
       --ball-d / --ball-mass: your measured ball (the launch table is still the nearest sim ball's)
 
@@ -27,7 +27,7 @@ def fl(v):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--ball", default="blue65")
+    ap.add_argument("--ball", default="blue71")
     ap.add_argument("--pins", default="print685")
     ap.add_argument("--ball-d", type=float, default=0.0, help="measured ball diameter, mm")
     ap.add_argument("--ball-mass", type=float, default=0.0, help="measured ball mass, g")

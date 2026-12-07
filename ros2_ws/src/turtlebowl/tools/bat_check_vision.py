@@ -2,7 +2,7 @@
 distortion, noise) from random poses, with a deliberately mis-measured camera mount.
 
 usage: python tools/bat_check_vision.py [n] [pitch_err_deg] [z_err_m] [out_dir]
-env:   BALL (hockey65|blue65|...), PINS (print95|print685|print685_red|...),
+env:   BALL (hockey65|blue71|...), PINS (print95|print685|print685_red|...),
        VP='{"pin_solid": true}' extra VisionParams overrides (JSON), e.g. the ones the real robot's yaml sets.
 The blue ball gets its hsv range as in sim/presets.py; print685_red is evaluated with pin_solid on.
 """
@@ -59,7 +59,7 @@ def main():
         img = cv2.cvtColor(sim.render_camera(), cv2.COLOR_RGB2BGR)
         img = cv2.imdecode(cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 80])[1], cv2.IMREAD_COLOR)
         perc, _ = bat_node_params(ws, dict(cam_pitch_up_deg=perr, cam_z=zerr))
-        if ball_name in ("blue65", "toy70"):
+        if ball_name in ("blue71", "toy70"):
             perc["ball_hsv"] = [[100, 120, 50, 130, 255, 255]]
         if pins_name.endswith("_red"):
             perc["pin_solid"] = True

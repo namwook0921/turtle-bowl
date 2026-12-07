@@ -14,7 +14,7 @@ Two computers:
 
 | What | Where it goes | How |
 |---|---|---|
-| Ball diameter (mm) and mass (g) | `ball_radius` (both nodes), `ball_mass` | calipers, kitchen scale. Then `python tools/bat_make_config.py --ball-d MM --ball-mass G` rewrites `config/robot_bat.yaml` (keep a copy if you edited it by hand) |
+| Ball mass (g) (diameter is measured: 2.8 in = 71.1 mm) | `ball_mass` (and `ball_radius` if you re-measure) | kitchen scale; calipers to re-check the diameter. Then `python tools/bat_make_config.py --ball-d MM --ball-mass G` rewrites `config/robot_bat.yaml` (keep a copy if you edited it by hand) |
 | One pin: height, knob diameter, knob height, mass | `pin_height`, `band_width`, `band_z`, `pin_mass` | defaults are 68.5 % of the CAD (65.1 / 9.6 / 61.0 mm, 3.4 g). **Weigh and measure one printed pin** |
 | Rack spacing (centre to centre) | `rack_spacing` | whatever you set the pins up at; default 52 mm (0.685 x 76) |
 | Camera: lens position and height | `cam_x`, `cam_y`, `cam_z` | tape measure from the wheel axle line, the robot's centre line and the floor |
@@ -82,7 +82,7 @@ that are not the ball (a jacket, a monitor) and the red of anything else in the 
 **Ball range.** Put the ball at a taped 0.50 m from the lens, run `check_frames.py`, read the range, then
 
 ```bash
-python tools/calib_calc.py ball-bias --read 0.53 --true 0.50 --fx <camera_info k[0]> --ball-r 0.0325 --old-bias -0.6
+python tools/calib_calc.py ball-bias --read 0.53 --true 0.50 --fx <camera_info k[0]> --ball-r 0.03556 --old-bias -0.6
 ```
 
 and put the printed `ball_r_bias_px` in the yaml. Then check the geometry with the ball on tape marks: **0.3, 0.5 and 0.8 m straight ahead, and
@@ -93,7 +93,7 @@ if not, change `pin_width` (the detector adds half of it to the range to reach t
 
 ## 4. How the bat throws (the step that decides whether it hits anything)
 
-The launch table in the yaml is the simulator's (blue 65 mm ball, motors at 57 rpm). The real swing
+The launch table in the yaml is the simulator's (blue 71 mm ball, motors at 57 rpm). The real swing
 will differ, so measure it. Robot on the carpet, **no pins**, the ball 26.5 cm from the middle of the axle on the
 right and about 6 cm ahead of the axle line; mark the floor under the axle and under the ball.
 

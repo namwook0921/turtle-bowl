@@ -221,7 +221,7 @@ SEEDS = range(0, 12)
 
 
 def test_sim_all_red_pins_are_found_without_ghosts():
-    hit, total, ghosts, errs = _eval("blue65", "print685_red", dict(pin_solid=True, pin_width=0.035), SEEDS)
+    hit, total, ghosts, errs = _eval("blue71", "print685_red", dict(pin_solid=True, pin_width=0.035), SEEDS)
     assert total >= 15
     assert hit / total > 0.6
     assert ghosts <= 1
@@ -229,7 +229,7 @@ def test_sim_all_red_pins_are_found_without_ghosts():
 
 
 def test_sim_white_pins_with_knob_are_found_with_the_scaled_detector():
-    hit, total, ghosts, errs = _eval("blue65", "print685", dict(pin_scaled=True, pin_width=0.009), SEEDS)
+    hit, total, ghosts, errs = _eval("blue71", "print685", dict(pin_scaled=True, pin_width=0.009), SEEDS)
     assert total >= 15
     assert hit / total > 0.6
     assert ghosts <= 1
@@ -237,8 +237,8 @@ def test_sim_white_pins_with_knob_are_found_with_the_scaled_detector():
 
 
 def test_sim_solid_detector_finds_nothing_on_knob_pins_and_vice_versa():
-    _, _, g1, e1 = _eval("blue65", "print685", dict(pin_solid=True, pin_scaled=False), range(0, 5))
-    _, _, g2, e2 = _eval("blue65", "print685_red", dict(pin_scaled=True, pin_solid=False), range(0, 5))
+    _, _, g1, e1 = _eval("blue71", "print685", dict(pin_solid=True, pin_scaled=False), range(0, 5))
+    _, _, g2, e2 = _eval("blue71", "print685_red", dict(pin_scaled=True, pin_solid=False), range(0, 5))
     assert not e1 and not e2
 
 
@@ -252,7 +252,7 @@ def test_sim_camera_facing_away_from_the_rack_sees_no_pins():
     from turtlebowl.sim.bat_setup import bat_world
     from turtlebowl.sim.robot import SimRobot
     for pins, flags in (("print685_red", dict(pin_solid=True)), ("print685", dict(pin_scaled=True))):
-        ws = bat_world("blue65", pins, seed=3)
+        ws = bat_world("blue71", pins, seed=3)
         lay = ws.layout
         lay.robot_yaw = math.atan2(lay.robot_xy[1] - lay.head_xy[1], lay.robot_xy[0] - lay.head_xy[0])   # looking away
         sim = SimRobot(ws, seed=3)
