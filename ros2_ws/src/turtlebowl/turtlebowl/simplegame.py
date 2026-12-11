@@ -22,6 +22,10 @@ Ball 2 is the SPARE: it needs just 1 steady pin, and instead of "the pin nearest
 along the line that runs the ball through the most standing pins (spare_shot), e.g. both pins of a
 pair. In view start, ball 2 first looks without moving and turns to search if the ball is not in view.
 
+Spare only (spare_only=True, bat.launch.py spare:=true): every ball is a spare. Set up 1-3 pins
+(or any leftover pins), put the ball down: it needs 1 steady pin and uses spare_shot. After the
+score it waits for /bowl/next for the next spare.
+
 Start modes (start_mode):
   search  as above: turn, seek, fix.
   view    the robot was put down with the ball and the whole rack in view: it looks without
@@ -142,8 +146,10 @@ def render_map(origin, ball, pins, target, robot, stage=None, centre=None, headi
 
 class SimpleBat(BatGame):
     def __init__(self, p: BatParams, log=print, fix_frames: int = 5, fix_dwell: float = 2.0, save_dir: str = "",
-                 start_mode: str = "search", view_timeout: float = 8.0, pin_sightings: int = 3):
+                 start_mode: str = "search", view_timeout: float = 8.0, pin_sightings: int = 3,
+                 spare_only: bool = False):
         super().__init__(p, log)
+        self.spare_only = bool(spare_only)
         self.pin_sightings = max(1, int(pin_sightings))    # a pin is "steady" once seen this many times
         self.frame_no, self.standing, self.downs = 1, 10, []   # pins standing before this ball; pins down per ball
         self.score_obs = []
@@ -168,6 +174,8 @@ class SimpleBat(BatGame):
         self.seen_ball = self.seen_pins = False
         self.t_said = -1e9
         self.dwell_from = None
+        if self.spare_only:
+            self.ball_count = 1          # start on the spare ball
 
     # ------------------------------------------------------------------ inputs
     def on_detections(self, stamp, det):
@@ -286,6 +294,8 @@ class SimpleBat(BatGame):
         obst = self.scan_pts if self.t - self.t_scan < 3.0 else None
         x, y, yaw = self._pose()
         spare = self.ball_count > 0
+        if spare and self.spare_only:
+            self.standing = len(pins)    # the pins set up for this spare
         if spare:
             shot, k = spare_shot(B, pins, self.sm, self.cl, p.ball_radius, p.pin_radius, obst, (x, y))
             if shot is not None:
@@ -753,7 +763,8 @@ class SimpleBat(BatGame):
             if frame_over:
                 self.say(f"[SCORE] frame {self.frame_no} total: {sum(self.downs)}. Set up a new rack and put the ball down, "
                          "then: ros2 topic pub --once /bowl/next std_msgs/msg/Empty")
-                self.frame_no, self.ball_count, self.standing, self.downs = self.frame_no + 1, 0, 10, []
+                self.frame_no, self.ball_count, self.standing, self.downs = \
+                    self.frame_no + 1, (1 if self.spare_only else 0), 10, []
             else:
                 self.say("[DONE] clear the fallen pins, put the ball back for the spare, then: "
                          "ros2 topic pub --once /bowl/next std_msgs/msg/Empty")
