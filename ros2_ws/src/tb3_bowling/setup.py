@@ -19,6 +19,7 @@ setup(
             "perception = tb3_bowling.perception_node:main",
             "bowler = tb3_bowling.bowler_node:main",
             "ram_ball = tb3_bowling.ram_ball_node:main",
+            "bat_demo = tb3_bowling.bat_demo_node:main",
         ],
     },
 )
