@@ -46,11 +46,13 @@ def setup(context):
     bowl = {"pin_height": pins["pin_height"], "start_mode": L("start")}
     if L("min_pins").strip():
         bowl["min_pins"] = int(L("min_pins"))
+    if L("spare").lower() == "true":
+        bowl["spare_only"] = True
     if L("pin_sightings").strip():
         bowl["pin_sightings"] = int(L("pin_sightings"))
     scale = float(L("speed_scale"))
     nodes = [
-        LogInfo(msg=f"\nbat bowling ({L('start')} start): camera {perc['image_topic']}, pins {'capped' if capped else 'plain'} "
+        LogInfo(msg=f"\nbat bowling{' SPARE ONLY' if L('spare').lower() == 'true' else ''} ({L('start')} start): camera {perc['image_topic']}, pins {'capped' if capped else 'plain'} "
                     f"({pins['pin_height']*1000:.1f} mm), speed_scale {scale}\n"
                     "  STOP: ros2 topic pub --once /bowl/estop std_msgs/msg/Empty   (resume: /bowl/resume)\n"
                     "  next ball: ros2 topic pub --once /bowl/next std_msgs/msg/Empty\n"),
@@ -83,6 +85,8 @@ def generate_launch_description():
         DeclareLaunchArgument("cam_pitch_up_deg", default_value=""),
         DeclareLaunchArgument("capped", default_value="false", description="true: pins with the red cap"),
         DeclareLaunchArgument("min_pins", default_value="", description="steady pins needed to fix the map; empty = bat.yaml (2)"),
+        DeclareLaunchArgument("spare", default_value="false",
+                              description="true: every ball is a spare: 1+ pins, aimed through the most pins (simple mode)"),
         DeclareLaunchArgument("pin_sightings", default_value="", description="still sightings that make a pin steady; empty = 3"),
         DeclareLaunchArgument("start", default_value="search",
                               description="search: turn/seek to find ball and pins | view: placed with ball and rack in view, "

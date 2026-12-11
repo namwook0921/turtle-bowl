@@ -45,9 +45,11 @@ class BowlerNode(Node):
             map_dir = self.declare_parameter("map_dir", "~/turtle-bowl/bowl_maps").value
             start = self.declare_parameter("start_mode", "search").value     # search | view
             sightings = self.declare_parameter("pin_sightings", 3).value     # still sightings for a "steady" pin
-            self.game = SimpleBat(BatParams(**kw), log=log, save_dir=map_dir, start_mode=start, pin_sightings=sightings)
-            self.get_logger().info(f"start mode: {start}; map needs {kw['min_pins']} steady pin(s), "
-                                   f"each seen {sightings}x")
+            spare = self.declare_parameter("spare_only", False).value        # every ball is a spare (1+ pins)
+            self.game = SimpleBat(BatParams(**kw), log=log, save_dir=map_dir, start_mode=start, pin_sightings=sightings,
+                                  spare_only=spare)
+            self.get_logger().info(f"start mode: {start}; " + ("SPARE ONLY: needs 1 steady pin" if spare else
+                                   f"map needs {kw['min_pins']} steady pin(s)") + f", each seen {sightings}x")
         elif self.bat:             # the full bat game with look / range / correct (batgame.py)
             self.game = BatGame(BatParams(**kw), log=log)
         else:                      # the U pusher (game.py)
