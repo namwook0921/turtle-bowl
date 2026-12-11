@@ -22,8 +22,8 @@ def generate_launch_description():
     mode = LaunchConfiguration("mode")
     return LaunchDescription([
         DeclareLaunchArgument("mode", default_value="ram"),
-        DeclareLaunchArgument("image_topic", default_value="/camera/image_raw"),
-        DeclareLaunchArgument("camera_info_topic", default_value="/camera/camera_info"),
+        DeclareLaunchArgument("image_topic", default_value="/kiwi/image_raw"),
+        DeclareLaunchArgument("camera_info_topic", default_value="/kiwi/camera_info"),
         DeclareLaunchArgument("perception", default_value="color", description="color | cloud"),
         DeclareLaunchArgument("depth_topic", default_value="/camera/depth/image_rect_raw"),
         DeclareLaunchArgument("depth_info_topic", default_value="/camera/depth/camera_info"),

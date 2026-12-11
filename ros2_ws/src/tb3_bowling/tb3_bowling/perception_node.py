@@ -13,7 +13,9 @@ Subscribes
          camera/depth/camera_info
 Publishes (all stamped with the image time, frame base_footprint)
   bowling/ball            geometry_msgs/PointStamped   only when the ball is seen
-  bowling/pins            geometry_msgs/PoseArray      pin foot points, every frame (may be empty)
+  bowling/pins            geometry_msgs/PoseArray      pins, nearest first, every frame (may be empty)
+                                                       (color: pin centres; cloud: pin centres)
+  bowling/head_pin        geometry_msgs/PointStamped   nearest pin, only when a pin is seen
   bowling/debug_image     sensor_msgs/Image            bgr8 overlay, for rqt_image_view
 """
 import rclpy
@@ -32,20 +34,12 @@ class PerceptionNode(Node):
         super().__init__("bowling_perception")
         d = PerceptionParams()
         P = lambda name, default: self.declare_parameter(name, default).value
-        p = PerceptionParams(
-            fx=P("fx", d.fx), fy=P("fy", d.fy), cx=P("cx", d.cx), cy=P("cy", d.cy),
-            cam_x=P("cam_x", d.cam_x), cam_y=P("cam_y", d.cam_y), cam_z=P("cam_z", d.cam_z),
-            cam_pitch_deg=P("cam_pitch_deg", d.cam_pitch_deg),
-            ball_radius=P("ball_radius", d.ball_radius),
-            ball_hsv_lo=tuple(P("ball_hsv_lo", list(d.ball_hsv_lo))),
-            ball_hsv_hi=tuple(P("ball_hsv_hi", list(d.ball_hsv_hi))),
-            ball_min_area=P("ball_min_area", d.ball_min_area),
-            ball_min_circularity=P("ball_min_circularity", d.ball_min_circularity),
-            pin_s_max=P("pin_s_max", d.pin_s_max), pin_v_min=P("pin_v_min", d.pin_v_min),
-            pin_min_area=P("pin_min_area", d.pin_min_area),
-            pin_min_aspect=P("pin_min_aspect", d.pin_min_aspect),
-            max_range=P("max_range", d.max_range),
-        )
+        # every PerceptionParams field is a ROS parameter of the same name
+        kw = {}
+        for k, v in vars(d).items():
+            val = P(k, list(v) if isinstance(v, tuple) else v)
+            kw[k] = tuple(val) if isinstance(v, tuple) else val
+        p = PerceptionParams(**kw)
         self.use_camera_info = P("use_camera_info", True)
         self.publish_debug = P("publish_debug", True)
         self.frame = P("base_frame", "base_footprint")
@@ -78,15 +72,21 @@ class PerceptionNode(Node):
             self.create_subscription(CameraInfo, "camera/camera_info", self._on_info, 10)
         self.pub_ball = self.create_publisher(PointStamped, "bowling/ball", 10)
         self.pub_pins = self.create_publisher(PoseArray, "bowling/pins", 10)
+        self.pub_head = self.create_publisher(PointStamped, "bowling/head_pin", 10)
         self.pub_dbg = self.create_publisher(Image, "bowling/debug_image", 2)
         self.have_info = False
         self.n = 0
+        self.pitch_fits = []
 
     def _on_info(self, m: CameraInfo):
         if self.use_camera_info and m.k[0] > 0 and not self.have_info:
-            self.det.set_intrinsics(m.k[0], m.k[4], m.k[2], m.k[5])
+            if self.method == "cloud":
+                self.det.set_intrinsics(m.k[0], m.k[4], m.k[2], m.k[5])
+            else:
+                self.det.set_intrinsics(m.k[0], m.k[4], m.k[2], m.k[5], list(m.d))
             self.have_info = True
-            self.get_logger().info(f"intrinsics from camera_info: fx={m.k[0]:.1f} cx={m.k[2]:.1f} cy={m.k[5]:.1f}")
+            self.get_logger().info(f"intrinsics from camera_info: fx={m.k[0]:.1f} cx={m.k[2]:.1f} cy={m.k[5]:.1f}"
+                                   f" dist={[round(v, 3) for v in m.d][:5]}")
 
     def _on_image(self, msg, rgb):
         d = self.det.detect(rgb)
@@ -102,6 +102,14 @@ class PerceptionNode(Node):
             ps = Pose(); ps.position.x, ps.position.y = x, y; ps.orientation.w = 1.0
             pa.poses.append(ps)
         self.pub_pins.publish(pa)
+        head = getattr(d, "head_pin", None) or (min(d.pins, key=lambda q: q[0] ** 2 + q[1] ** 2) if d.pins else None)
+        if head is not None:
+            hp = PointStamped()
+            hp.header.stamp, hp.header.frame_id = stamp, self.frame
+            hp.point.x, hp.point.y = float(head[0]), float(head[1])
+            self.pub_head.publish(hp)
+        if self.method != "cloud" and d.pins:
+            self.pitch_fits.append(d.pitch_fix_deg)
         if self.publish_debug and self.pub_dbg.get_subscription_count() > 0:
             dbg = self.det.debug_image(rgb, d)
             self.pub_dbg.publish(rgb_to_image(dbg, stamp, msg.header.frame_id, "bgr8"))
@@ -111,6 +119,14 @@ class PerceptionNode(Node):
             if self.method == "cloud" and "cam_height" in self.det.last:
                 extra = (f" floor fit: cam height {self.det.last['cam_height']:.3f} m,"
                          f" pitch {self.det.last['pitch_est_deg']:.1f} deg")
+            if self.method != "cloud":
+                hp = getattr(d, "head_pin", None)
+                extra = f" head_pin={hp and tuple(round(v, 2) for v in hp)}"
+                if len(self.pitch_fits) >= 10:
+                    fix = sorted(self.pitch_fits)[len(self.pitch_fits) // 2]
+                    extra += (f" | pins say cam_pitch is off by {fix:+.1f} deg (corrected per frame;"
+                              f" to fix the config: cam_pitch_deg {self.det.p.cam_pitch_deg + fix:.1f})")
+                    self.pitch_fits = []
             self.get_logger().info(f"frame {self.n}: ball={d.ball and tuple(round(v, 2) for v in d.ball)} pins={len(d.pins)}{extra}")
 
 

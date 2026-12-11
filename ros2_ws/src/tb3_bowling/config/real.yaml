@@ -10,17 +10,39 @@ bowling_perception:
     cam_z: 0.095
     # RETUNE: run tools/calibrate_pitch.py with the ball at a measured spot
     cam_pitch_deg: -8.12   # positive = down; real mount is 8.12 deg UP
-    # RETUNE: your ball's diameter / 2
-    ball_radius: 0.05
-    # RETUNE: run tools/tune_hsv.py on a saved camera frame of your ball, under lab lights.
-    # (These defaults are for a saturated blue ball.)
-    ball_hsv_lo: [100, 120, 40]
+    undistort: false       # true: also use the lens distortion from camera_info (re-run calibrate_pitch after)
+    # blue-taped tennis ball, tuned on kiwi (tools/tune_hsv.py)
+    ball_radius: 0.033
+    ball_hsv_lo: [95, 60, 50]
     ball_hsv_hi: [130, 255, 255]
     ball_min_area: 60
-    # RETUNE: white pins vs your floor. If the floor is white/grey, use coloured pins
-    # or tape a coloured band on each pin and switch to a hue threshold.
+    ball_min_circularity: 0.3
+    max_range: 1.5
+    # ---- pins (core/pins.py). tools/tune_pins.py prints these from a saved frame;
+    # check live with: ros2 run rqt_image_view rqt_image_view /bowling/debug_image
+    # RETUNE: measure one of your pins (m). Floats need a decimal point.
+    pin_height: 0.19       # floor to the top of the pin
+    pin_width: 0.06        # widest diameter
+    pin_base_radius: 0.016 # radius of the pin where it touches the floor
+    # How the pins are found:
+    #   white : the whole pin is light (pin_s_max / pin_v_min). Needs a darker floor AND
+    #           a darker background behind the pins (a white wall merges with them).
+    #   hsv   : a coloured mark (pin_hsv_lo/hi, red wraps: lo [170,..] hi [10,..]).
+    #           Best: a 2-4 cm band of red/orange/green tape round the TOP of each pin
+    #           (not blue: that's the ball). With pin_follow_body the light body under the
+    #           tape is followed down to the foot; that also corrects camera pitch.
+    pin_color: white
     pin_s_max: 50
     pin_v_min: 110
+    pin_hsv_lo: [170, 120, 70]
+    pin_hsv_hi: [10, 255, 255]
+    pin_follow_body: true
+    pin_mark_top: 0.0      # hsv: height of the TOP of the tape (m); 0.0 = pin_height
+    pin_mark_bottom: 0.0   # hsv without pin_follow_body: height of the tape's bottom
+    pin_min_area: 15
+    pin_max_range: 2.0     # m from the robot; the lane is 1 m
+    pin_merge_dist: 0.045  # RETUNE: a bit under your pin spacing
+    pin_pitch_search_deg: 4.0   # pins correct cam_pitch_deg by up to this much each frame
     # ---- perception:=cloud (depth camera, core/pointcloud.py) ----
     # RETUNE: depth camera mount, measured like cam_x/cam_z. A wrong pitch/height is
     # mostly absorbed by the RANSAC floor fit (the node logs the fitted values: copy
@@ -35,7 +57,7 @@ bowling_perception:
 bowler:
   ros__parameters:
     cmd_vel_stamped: false # RETUNE: true if `ros2 topic info /cmd_vel` on the robot shows TwistStamped
-    ball_radius: 0.05
+    ball_radius: 0.033
     front_x: 0.065         # RETUNE: front of the camera cover, measured from the axle (m)
     # bat geometry: RETUNE to the bat you build
     bat_length: 0.25

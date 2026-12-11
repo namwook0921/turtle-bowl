@@ -13,7 +13,7 @@
 | node | in | out |
 |---|---|---|
 | `mujoco_bridge` (sim only) | `/cmd_vel` | `/camera/image_raw`, `/camera/depth/image_rect_raw` (32FC1 m), both `camera_info`s, `/odom`, `/tf`, `/clock`, `/sim/*` ground truth |
-| `perception` | depth image (`method:=cloud`) or RGB image (`method:=color`) + info | `/bowling/ball` (PointStamped), `/bowling/pins` (PoseArray), `/bowling/debug_image` |
+| `perception` | depth image (`method:=cloud`) or RGB image (`method:=color`) + info | `/bowling/ball` (PointStamped), `/bowling/pins` (PoseArray), `/bowling/head_pin` (PointStamped), `/bowling/debug_image` |
 | `bowler` | `/odom`, detections, `/bowling/start` | `/cmd_vel`, `/bowling/state` |
 
 The robot-specific logic is in plain Python under `tb3_bowling/core/`
@@ -100,11 +100,58 @@ ros2 run camera_ros camera_node      # or v4l2_camera; any driver publishing an 
 # or, with a depth camera:
 ros2 launch realsense2_camera rs_launch.py depth_module.depth_profile:=424x240x15
 # on the robot or your laptop (same ROS_DOMAIN_ID)
-ros2 launch tb3_bowling real_bowling.launch.py mode:=ram image_topic:=/camera/image_raw
+ros2 launch tb3_bowling real_bowling.launch.py mode:=ram     # camera topics default to /kiwi/...
 ros2 launch tb3_bowling real_bowling.launch.py mode:=ram perception:=cloud \
     depth_topic:=/camera/camera/depth/image_rect_raw depth_info_topic:=/camera/camera/depth/camera_info
 ros2 topic pub --once /bowling/start std_msgs/msg/Empty
 ```
+
+## Pin recognition with the RGB camera (`core/pins.py`)
+Publishes `/bowling/pins` (PoseArray, pin centres, nearest first) and `/bowling/head_pin`
+(PointStamped, the nearest pin) in `base_footprint`, next to `/bowling/ball`.
+
+How it works: a colour mask (whole white pins, or a coloured tape band) → each pin head is a
+peak of a blob's top outline, so touching pins still come out one by one → the pin's
+distance comes from the **known pin height**: the top of the pin and its foot must both be
+where a real pin standing there would put them. That rejects walls, glare, tape lines and the
+ball, and because a camera pitch error moves the top and the foot in opposite directions, the
+pins also **measure the pitch error** and correct it every frame (logged, so you can fix
+`cam_pitch_deg`). When the feet are hidden (e.g. behind the ball) the last correction is reused.
+
+Sim check (`tools/check_pins_sim.py`, 30 random views of a 10-pin rack 1.1–2 m away):
+
+| scene / pins | camera pitch error | head pin found within 5 cm | per-pin error (median) | false pins |
+|---|---|---|---|---|
+| plain floor, white pins, old detector | 0° / +2° / −2° | 24 / 0 / 0 of 30 | 3.1 / 47 / 92 cm | 11/186, 196/198, 19/19 |
+| plain floor, white pins, new | 0° / +2° / −2° | 29 / 28 / 28 of 30 | 1.3 / 1.3 / 1.3 cm | 11/200, 12/196, 16/166 |
+| light-grey room, red tape round the pin tops (`pin_color: hsv`) | +2° | 24 of 30 | 1.3 cm | 10/229 |
+| light-grey room, white pins | 0° | 0 of 30 | | white wall merges with the pins |
+
+So: **white pins need a darker floor and a darker background behind them.** If the wall
+behind the lane is light, wrap a 2–4 cm band of red, orange or green tape (not blue: that's the
+ball) round the top of each pin and use `pin_color: hsv`.
+
+### Tune it on kiwi (class PC, distrobox; every terminal: `export ROS_DOMAIN_ID=23`)
+```bash
+cd ~/ros_workspaces/project/turtle-bowl/ros2_ws
+colcon build --packages-select tb3_bowling && source install/setup.bash
+# robot bringup running (camera comes up with it). Pins on the lane, robot ~1 m behind them:
+python3 src/tb3_bowling/tools/save_frame.py /kiwi/image_raw pins.png      # writes pins.png + pins.json
+# box ONE pin (x0 y0 x1 y1 in pixels, from any image viewer); add --mark ... for tape
+python3 src/tb3_bowling/tools/tune_pins.py pins.png 300 200 330 290
+python3 src/tb3_bowling/tools/tune_pins.py pins.png 300 200 330 290 --mark 305 200 325 212
+# put the printed values + your pin's height/width in config/real.yaml, then check offline:
+python3 src/tb3_bowling/tools/check_pins.py pins.png                       # -> pins_pins.png
+python3 src/tb3_bowling/tools/check_pins.py pins.png pin_v_min=150         # try a value
+# live (robot does not move):
+colcon build --packages-select tb3_bowling && source install/setup.bash
+ros2 launch tb3_bowling perception.launch.py
+ros2 run rqt_image_view rqt_image_view /bowling/debug_image     # second terminal
+ros2 topic echo /bowling/head_pin                                # third terminal
+```
+In the debug image the pin mask is magenta, the head pin a green triangle with its x,y, other
+pins red, rejected candidates grey crosses. `check_pins.py` also prints why candidates were
+rejected (`short`: mask covers too little of a pin, `tall`/`wide`: bigger than a pin, `far`).
 
 ## What needs retuning on the real robot (all in `config/real.yaml`)
 | what | why | how |
@@ -113,7 +160,8 @@ ros2 topic pub --once /bowling/start std_msgs/msg/Empty
 | `cam_x`, `cam_z` | camera mount position | tape measure, from the floor point under the axle to the lens |
 | `cam_pitch_deg` | range to everything depends on it (1° ≈ 10+ cm at 1 m) | ball at a measured distance, `tools/calibrate_pitch.py` |
 | `ball_hsv_lo/hi` | real colours/lighting differ from the sim | `tools/save_frame.py` then `tools/tune_hsv.py` |
-| `pin_s_max`, `pin_v_min` | pins are found as "white"; a white/grey floor or walls will confuse it | test on your floor; if it fails, use coloured pins or a coloured band and a hue threshold |
+| `pin_height`, `pin_width`, `pin_base_radius` | ranging uses the pin's real size | measure one pin |
+| `pin_color`, `pin_s_max`/`pin_v_min` or `pin_hsv_lo/hi` | real colours/lighting; a light floor or wall confuses white pins | `tools/tune_pins.py`, then `tools/check_pins.py` (see above) |
 | `depth_cam_x/y/z`, `depth_cam_pitch_deg` (cloud) | depth camera mount | tape measure; pitch/height are then refined by the floor fit (copy the logged values) |
 | `pin_height_range`, `pin_radius` (cloud) | your pins | measure |
 | `plane_threshold` (cloud) | floor flatness, depth noise | raise to ~2 cm on carpet or if the floor fit flickers |
